@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จำลองห้องสอบสัมภาษณ์ ภาค ค ครูผู้ช่วย | Voice-Only Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        body: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            700: '#243b53',
+                            800: '#102a43',
+                            900: '#0a192f',
+                            950: '#06101f',
+                        },
+                        gold: {
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        },
+                        mahogany: {
+                            700: '#5c2c16',
+                            800: '#421e0e',
+                            900: '#2b1207',
+                        },
+                        cream: {
+                            50: '#fdfbf7',
+                            100: '#f7f3e8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Realistic Idle Breathing & Attentive Head Nodding */
+        @keyframes idle-breathe {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-2.5px) scale(1.005); }
+        }
+
+        @keyframes attentive-nod {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            25% { transform: rotate(1.3deg) translateY(1.8px); }
+            50% { transform: rotate(0deg) translateY(0px); }
+            75% { transform: rotate(-1.1deg) translateY(1.2px); }
+        }
+
+        /* Natural Eye Blinking */
+        @keyframes eye-blink {
+            0%, 94%, 98%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.08); }
+        }
+
+        /* Sound Wave Visualizer */
+        @keyframes sound-wave {
+            0%, 100% { height: 5px; }
+            50% { height: 18px; }
+        }
+
+        .avatar-idle {
+            animation: idle-breathe 4.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        .avatar-idle-delay-1 { animation-delay: 0.8s; }
+        .avatar-idle-delay-2 { animation-delay: 1.7s; }
+
+        .avatar-nod {
+            animation: attentive-nod 3.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .eyelid-blink {
+            animation: eye-blink 5.5s infinite;
+            transform-origin: center;
+        }
+        .blink-delay-1 { animation-delay: 1.4s; }
+        .blink-delay-2 { animation-delay: 3.1s; }
+
+        /* Judge Spotlight & Focus Transition */
+        .judge-stage-slot {
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .judge-active {
+            transform: scale(1.05) translateY(-4px);
+            z-index: 20;
+            filter: drop-shadow(0 12px 24px rgba(251, 191, 36, 0.32));
+        }
+        .judge-inactive {
+            transform: scale(0.97);
+            opacity: 0.86;
+            filter: brightness(0.93);
+        }
+
+        .wave-bar {
+            width: 3.5px;
+            background-color: #fbbf24;
+            border-radius: 9999px;
+            animation: sound-wave 0.75s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        /* Polished Mahogany Wood Grain Texture Effect */
+        .wood-table-surface {
+            background: linear-gradient(180deg, #6e351a 0%, #4d220e 45%, #331507 100%);
+            box-shadow: inset 0 2px 6px rgba(255, 215, 160, 0.25), 0 -6px 20px rgba(0, 0, 0, 0.45);
+        }
+        .wood-table-front {
+            background: linear-gradient(180deg, #3b1909 0%, #240e04 100%);
+            border-top: 2px solid #8c4827;
+        }
+
+        /* Print Styles for PDF Scorecard */
+        @media print {
+            header, #setupView, #interviewView, #toastContainer, .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            #summaryView {
+                display: block !important;
+                padding: 0 !important;
+            }
+            .shadow-xl, .shadow-md, .shadow-sm {
+                box-shadow: none !important;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-cream-50 text-slate-800 min-h-screen flex flex-col selection:bg-navy-800 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40 border-b-2 border-gold-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-bold text-xl shadow-inner">
+                    <i class="fa-solid fa-dharmachakra"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-wide">จำลองห้องสอบ ภาค ค ครูผู้ช่วย</h1>
+                    <p class="text-[11px] sm:text-xs text-gold-300">Voice-Only Edition | ห้องสอบเสมือนจริง</p>
+                </div>
+            </div>
+
+            <!-- Voice Controls & Mic Check -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Mic & Speaker Test Button -->
+                <button onclick="openHardwareCheckModal()" class="flex items-center space-x-1.5 bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer" title="ทดสอบไมโครโฟนและลำโพงก่อนสอบ">
+                    <i class="fa-solid fa-headset text-emerald-300"></i>
+                    <span class="hidden sm:inline">เช็กไมค์/ลำโพง</span>
+                </button>
+
+                <!-- Speech Speed Control -->
+                <div class="hidden md:flex items-center bg-navy-800 rounded-lg px-2.5 py-1.5 border border-navy-700 text-xs">
+                    <span class="text-slate-300 mr-2"><i class="fa-solid fa-gauge-high text-gold-400 mr-1"></i>ความเร็วเสียง:</span>
+                    <select id="speechRateSelect" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer">
+                        <option value="0.85" class="bg-navy-900">ช้า (0.85x)</option>
+                        <option value="1.0" selected class="bg-navy-900">ปกติ (1.0x)</option>
+                        <option value="1.15" class="bg-navy-900">เร็ว (1.15x)</option>
+                    </select>
+                </div>
+
+                <!-- Mute/Unmute Toggle -->
+                <button id="toggleAudioBtn" onclick="toggleAudio()" class="flex items-center space-x-1.5 bg-navy-800 hover:bg-navy-700 text-gold-400 border border-navy-700 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer" title="เปิด/ปิดเสียงอ่านคำถาม">
+                    <i id="audioIcon" class="fa-solid fa-volume-high"></i>
+                    <span id="audioText" class="hidden sm:inline">เปิดเสียงพูด</span>
+                </button>
+
+                <!-- Home / Reset Button -->
+                <button id="homeBtn" onclick="confirmReturnHome()" class="hidden bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer">
+                    <i class="fa-solid fa-house mr-1"></i>หน้าหลัก
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Hardware (Mic & Speaker) Check Modal -->
+    <div id="hardwareModal" class="fixed inset-0 bg-navy-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-navy-900">ทดสอบไมโครโฟนและลำโพง</h3>
+                        <p class="text-xs text-slate-500">ตรวจสอบอุปกรณ์เสียงให้พร้อมก่อนเข้าห้องสอบจริง</p>
+                    </div>
+                </div>
+                <button onclick="closeHardwareCheckModal()" class="text-slate-400 hover:text-slate-700 text-lg p-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Step 1: Speaker Test -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-navy-900"><i class="fa-solid fa-volume-high text-gold-600 mr-2"></i>1. ทดสอบเสียงลำโพง (เสียงกรรมการ)</span>
+                    <button onclick="testSpeakerVoice()" class="bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+                        <i class="fa-solid fa-play mr-1"></i> ทดสอบเสียงพูด
+                    </button>
+                </div>
+                <p id="speakerStatusText" class="text-xs text-slate-500 font-body">กดปุ่ม "ทดสอบเสียงพูด" เพื่อฟังเสียงทักทายจากประธานกรรมการ (หากไม่พบเสียงภาษาไทย ระบบจะใช้โหมดแอนิเมชันจับเวลาอัตโนมัติ)</p>
+            </div>
+
+            <!-- Step 2: Microphone Test -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-navy-900"><i class="fa-solid fa-microphone text-rose-600 mr-2"></i>2. ทดสอบไมโครโฟน (เสียงผู้เข้าสอบ)</span>
+                    <button id="testMicToggleBtn" onclick="toggleMicTest()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+                        <i class="fa-solid fa-microphone mr-1"></i> เริ่มทดสอบไมค์
+                    </button>
+                </div>
+                <div class="h-12 bg-navy-950 rounded-xl border border-navy-800 flex items-center justify-center px-3 overflow-hidden">
+                    <canvas id="testMicCanvas" class="w-full h-full"></canvas>
+                </div>
+                <p id="micTestStatusText" class="text-xs text-slate-500 font-body">กด "เริ่มทดสอบไมค์" แล้วลองพูดว่า "สวัสดีครับ/ค่ะ คณะกรรมการทุกท่าน" เพื่อดูแถบคลื่นเสียง</p>
+            </div>
+
+            <div class="flex justify-end pt-1">
+                <button onclick="closeHardwareCheckModal()" class="w-full sm:w-auto bg-gradient-to-r from-gold-400 to-gold-600 text-navy-950 font-bold px-6 py-2.5 rounded-xl text-sm shadow cursor-pointer">
+                    อุปกรณ์พร้อมแล้ว ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center space-x-3 text-navy-900 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-gold-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <h3 class="text-lg font-bold">ยืนยันการออกจากห้องสอบ?</h3>
+            </div>
+            <p class="text-slate-600 text-sm mb-6 font-body">ข้อมูลการฝึกซ้อมและเทปเสียงในรอบปัจจุบันจะไม่ถูกบันทึก คุณต้องการกลับไปยังหน้าเลือกโหมดการสอบใช่หรือไม่?</p>
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">อยู่ต่อ</button>
+                <button onclick="resetToSetup()" class="px-4 py-2 rounded-xl text-sm font-medium bg-navy-800 hover:bg-navy-900 text-white transition cursor-pointer">กลับหน้าหลัก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==========================================
+             VIEW 1: SETUP & CANDIDATE PROFILE SCREEN
+             ========================================== -->
+        <div id="setupView" class="space-y-8">
+            <!-- Hero Banner & Candidate Info Form -->
+            <div class="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-3xl p-6 sm:p-9 text-white shadow-xl relative overflow-hidden border-2 border-gold-500/40">
+                <div class="absolute right-0 top-0 opacity-10 pointer-events-none transform translate-x-8 -translate-y-4">
+                    <i class="fa-solid fa-microphone-lines text-[220px]"></i>
+                </div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gold-500/20 text-gold-400 border border-gold-500/30">
+                                <i class="fa-solid fa-microphone mr-1.5"></i> Voice-Only Edition (พูดตอบสด 100%)
+                            </span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                <i class="fa-solid fa-database mr-1.5"></i> คลังคำถามจริง 30 ข้อ 6 หมวด
+                            </span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-bold leading-tight">
+                            ห้องสอบสัมภาษณ์จำลอง <span class="text-gold-400">ภาค ค ครูผู้ช่วย</span><br class="hidden sm:inline"> ฝึกไหวพริบพูดสดต่อหน้ากรรมการ 3 ท่าน
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base font-body leading-relaxed">
+                            จำลองห้องสอบจริงแบบไม่มีสคริปต์ให้พิมพ์แก้! กรรมการจะเรียกชื่อและถามคำถามตรงตามวิชาเอกของคุณ 
+                            พร้อมระบบอัดเสียงจริงให้คุณกด <strong>ฟังเสียงตัวเองย้อนหลัง</strong> วิเคราะห์คีย์เวิร์ด และออกใบประเมินคะแนนตามเกณฑ์ ก.ค.ศ. 100 คะแนน
+                        </p>
+
+                        <!-- Candidate Personalization Inputs -->
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-gold-300 font-medium mb-1">ชื่อเล่น / ชื่อ-นามสกุล ผู้เข้าสอบ</label>
+                                <input type="text" id="candidateNameInput" placeholder="เช่น ครูบีม / นายรักเรียน เพียรศึกษา" class="w-full bg-navy-950/80 border border-navy-600 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-gold-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gold-300 font-medium mb-1">กลุ่มวิชาเอกที่สมัครสอบ</label>
+                                <select id="candidateMajorSelect" class="w-full bg-navy-950/80 border border-navy-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-gold-400">
+                                    <option value="ทั่วไป">ทั่วไป / ไม่ระบุวิชาเอก</option>
+                                    <option value="ภาษาไทย">ภาษาไทย</option>
+                                    <option value="คณิตศาสตร์">คณิตศาสตร์</option>
+                                    <option value="วิทยาศาสตร์">วิทยาศาสตร์</option>
+                                    <option value="ภาษาอังกฤษ">ภาษาอังกฤษ</option>
+                                    <option value="สังคมศึกษา">สังคมศึกษา</option>
+                                    <option value="ปฐมวัย">ปฐมวัย</option>
+                                    <option value="พลศึกษา">พลศึกษา</option>
+                                    <option value="คอมพิวเตอร์">คอมพิวเตอร์</option>
+                                    <option value="ศิลปะ/ดนตรี">ศิลปะ / ดนตรี</option>
+                                    <option value="การงานอาชีพ">การงานอาชีพ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button onclick="openHardwareCheckModal()" class="inline-flex items-center space-x-2 bg-white/10 hover:bg-white/20 text-emerald-300 border border-emerald-400/30 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+                                <i class="fa-solid fa-headset"></i>
+                                <span>ทดสอบไมโครโฟนและลำโพงก่อนเข้าห้องสอบ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Start Panel -->
+                    <div class="lg:col-span-5 bg-navy-950/85 backdrop-blur-md rounded-2xl p-5 sm:p-6 border border-gold-500/40 space-y-4 shadow-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-door-open"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-white">ตั้งค่าห้องสอบจำลอง</h3>
+                                <p class="text-xs text-slate-300">เลือกรูปแบบการฝึกและความท้าทาย</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs text-slate-300 font-medium mb-1">รูปแบบการสอบ:</label>
+                                <select id="simModeSelect" class="w-full bg-navy-900 border border-navy-600 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold-400">
+                                    <option value="random_3">สอบจำลองมาตรฐาน (3 ข้อ — สุ่มกรรมการครบ 3 ท่าน)</option>
+                                    <option value="random_5" selected>สอบเข้มข้น (5 ข้อ — ครอบคลุมทุกมิติ)</option>
+                                    <option value="random_8">สอบมาราธอนสนามจริง (8 ข้อ — ติวเข้มจัดเต็ม)</option>
+                                    <option value="wit_pressure">โหมดวัดไหวพริบ & สถานการณ์กดดัน (5 ข้อล้วน)</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs text-slate-300 font-medium mb-1">เวลาคิดก่อนพูด:</label>
+                                    <select id="thinkDurationSelect" class="w-full bg-navy-900 border border-navy-600 text-white text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold-400">
+                                        <option value="0">0 วินาที (ตอบทันที)</option>
+                                        <option value="5">5 วินาที (กดดันสูง)</option>
+                                        <option value="10" selected>10 วินาที (มาตรฐาน)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 font-medium mb-1">เวลาพูดตอบต่อข้อ:</label>
+                                    <select id="speakDurationSelect" class="w-full bg-navy-900 border border-navy-600 text-white text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold-400">
+                                        <option value="90">90 วินาที (กระชับ)</option>
+                                        <option value="120" selected>120 วินาที (มาตรฐาน)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Blind Listening Mode Toggle -->
+                            <label class="flex items-center justify-between bg-navy-900/90 border border-navy-700 rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-gold-500/50 transition">
+                                <div class="flex items-center space-x-2.5">
+                                    <i class="fa-solid fa-ear-listen text-gold-400 text-sm"></i>
+                                    <div>
+                                        <span class="text-xs font-semibold text-white block">โหมดฟังอย่างเดียว (Blind Mode)</span>
+                                        <span class="text-[10px] text-slate-400">ซ่อนตัวหนังสือคำถาม ฝึกฟังกรรมการพูดแล้วตอบสด 100%</span>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="blindListenCheckbox" class="w-4 h-4 accent-gold-500 rounded cursor-pointer">
+                            </label>
+                        </div>
+
+                        <button onclick="startSimulationFromHero()" class="w-full bg-gradient-to-r from-gold-400 via-gold-500 to-gold-600 hover:from-gold-300 hover:to-gold-500 text-navy-950 font-bold py-3.5 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center text-base cursor-pointer">
+                            <i class="fa-solid fa-microphone mr-2"></i> เคาะประตูเข้าห้องสอบสัมภาษณ์
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Speech Rate Setting -->
+            <div class="md:hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-700"><i class="fa-solid fa-gauge-high text-navy-800 mr-2"></i>ความเร็วเสียงกรรมการ:</span>
+                <select id="speechRateSelectMobile" onchange="syncSpeechRate(this.value)" class="bg-slate-100 border border-slate-300 text-slate-800 text-sm rounded-lg px-3 py-1.5 font-medium">
+                    <option value="0.85">ช้า (0.85x)</option>
+                    <option value="1.0" selected>ปกติ (1.0x)</option>
+                    <option value="1.15">เร็ว (1.15x)</option>
+                </select>
+            </div>
+
+            <!-- Practice by Category Section -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">เลือกฝึกซ้อมเจาะจงรายหมวดหมู่ (6 หมวด 30 ข้อ)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">แนวคำถามจริงที่ผู้เข้าสอบแชร์ประสบการณ์ไว้ ครอบคลุมเกณฑ์การประเมิน ก.ค.ศ.</p>
+                    </div>
+                    <span id="totalQuestionBadge" class="text-xs font-semibold bg-navy-100 text-navy-800 px-3 py-1 rounded-full"></span>
+                </div>
+
+                <div id="categoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Categories injected by JS -->
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             VIEW 2: REALISTIC INTERVIEW ROOM SCREEN
+             ========================================== -->
+        <div id="interviewView" class="hidden space-y-5">
+            
+            <!-- Top Status & Timer Bar -->
+            <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-2.5">
+                    <span id="modeBadge" class="px-3 py-1 rounded-lg text-xs font-semibold bg-navy-100 text-navy-800">
+                        โหมดจำลองสอบจริง
+                    </span>
+                    <span class="text-sm font-bold text-slate-700">
+                        ข้อที่ <span id="currentQNum" class="text-navy-900 text-base">1</span> / <span id="totalQNum">5</span>
+                    </span>
+                </div>
+
+                <!-- Progress Dots -->
+                <div id="progressDots" class="flex items-center space-x-1.5"></div>
+
+                <!-- Response Timer -->
+                <div class="flex items-center space-x-2 bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200">
+                    <i id="timerIcon" class="fa-regular fa-clock text-navy-700"></i>
+                    <span id="timerDisplay" class="font-mono font-bold text-base text-navy-900">02:00</span>
+                    <button id="timerToggleBtn" onclick="toggleTimer()" class="text-xs bg-white hover:bg-slate-50 text-slate-700 px-2 py-0.5 rounded border border-slate-300 ml-1 transition cursor-pointer" title="หยุด/เริ่มเวลาชั่วคราว">
+                        <i class="fa-solid fa-pause"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- =========================================================================
+                 REALISTIC THAI GOVERNMENT SCHOOL INTERVIEW ROOM & 3 CARTOON JUDGES STAGE
+                 ========================================================================= -->
+            <div class="rounded-3xl overflow-hidden shadow-2xl border-2 border-mahogany-800 relative bg-[#2d1e17]">
+                
+                <!-- 1. THAI SCHOOL MEETING ROOM BACKDROP (Teak wood paneling, flags, framed emblems, ambient light) -->
+                <div class="relative pt-6 sm:pt-8 px-2 sm:px-6 overflow-hidden" style="background: radial-gradient(circle at 50% 25%, #5c4333 0%, #38261c 58%, #21150f 100%);">
+                    
+                    <!-- Subtle Teak Wood Wall Paneling Vertical Lines -->
+                    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: repeating-linear-gradient(90deg, transparent, transparent 48px, #140b07 48px, #140b07 50px);"></div>
+                    
+                    <!-- Soft Ambient Ceiling Spotlight Glow -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-40 bg-amber-200/15 blur-3xl pointer-events-none"></div>
+
+                    <!-- Wall Decor: Framed Official Room Banner & Thai/Ministry Flags -->
+                    <div class="relative z-10 flex items-center justify-between max-w-4xl mx-auto mb-2 px-3">
+                        <!-- Left: Thai National Flag Stand -->
+                        <div class="hidden sm:flex items-center space-x-2 opacity-90">
+                            <div class="w-1.5 h-20 bg-gradient-to-b from-amber-300 to-amber-600 rounded-full shadow"></div>
+                            <div class="w-12 h-8 rounded-sm overflow-hidden shadow-md border border-white/25 flex flex-col">
+                                <div class="h-1/6 bg-[#A51931]"></div>
+                                <div class="h-1/6 bg-white"></div>
+                                <div class="h-2/6 bg-[#2D2A4A]"></div>
+                                <div class="h-1/6 bg-white"></div>
+                                <div class="h-1/6 bg-[#A51931]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Center: Framed Meeting Room Signboard with Sema Dhammachakra Emblem -->
+                        <div class="mx-auto bg-[#23150e]/95 border-2 border-gold-500/70 px-4 sm:px-7 py-2 rounded-xl shadow-lg text-center flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-gold-400 shrink-0">
+                                <i class="fa-solid fa-dharmachakra text-base"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-[11px] sm:text-xs text-gold-400 font-bold tracking-wide">ห้องสอบสัมภาษณ์ ภาค ค ตำแหน่งครูผู้ช่วย</p>
+                                <p id="roomCandidateTag" class="text-[10px] text-amber-100/85">ผู้เข้าสอบ: ว่าที่ข้าราชการครู</p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Ministry of Education Sema Flag Accent -->
+                        <div class="hidden sm:flex items-center space-x-2 opacity-90">
+                            <div class="w-12 h-8 rounded-sm overflow-hidden shadow-md border border-white/25 bg-gradient-to-br from-emerald-800 to-emerald-950 flex items-center justify-center">
+                                <i class="fa-solid fa-dharmachakra text-gold-400 text-sm"></i>
+                            </div>
+                            <div class="w-1.5 h-20 bg-gradient-to-b from-amber-300 to-amber-600 rounded-full shadow"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. THREE SEMI-3D REALISTIC VECTOR CARTOON JUDGES SITTING AT THE TABLE -->
+                    <div class="relative z-20 grid grid-cols-3 gap-1 sm:gap-4 max-w-5xl mx-auto items-end pt-1">
+                        
+                        <!-- ============================================================
+                             JUDGE 1 (LEFT): ผอ.สมชาย วัฒนากูล (ประธานกรรมการ - ชุดกากี)
+                             ============================================================ -->
+                        <div id="judgeSlot-1" class="judge-stage-slot flex flex-col items-center relative">
+                            <div id="judgeStatus-1" class="hidden mb-1 bg-gold-500 text-navy-950 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full shadow-lg flex items-center space-x-1.5">
+                                <span>กำลังซักถาม</span>
+                                <div class="flex items-center space-x-0.5 h-3">
+                                    <div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div>
+                                </div>
+                            </div>
+
+                            <div class="w-full max-w-[175px] sm:max-w-[225px] avatar-idle">
+                                <svg viewBox="0 0 240 235" class="w-full h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <radialGradient id="skinMale1" cx="45%" cy="40%" r="60%">
+                                            <stop offset="0%" stop-color="#f7cfb0"/>
+                                            <stop offset="70%" stop-color="#e3ad84"/>
+                                            <stop offset="100%" stop-color="#c6895e"/>
+                                        </radialGradient>
+                                        <linearGradient id="khakiSuit" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#b59b6d"/>
+                                            <stop offset="50%" stop-color="#9c8256"/>
+                                            <stop offset="100%" stop-color="#7a633d"/>
+                                        </linearGradient>
+                                        <linearGradient id="khakiDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#7d663f"/>
+                                            <stop offset="100%" stop-color="#5c492a"/>
+                                        </linearGradient>
+                                        <linearGradient id="hairSaltPepper" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#3b3f46"/>
+                                            <stop offset="60%" stop-color="#22252a"/>
+                                            <stop offset="100%" stop-color="#141619"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Office Chair Backrest -->
+                                    <rect x="48" y="88" width="144" height="145" rx="28" fill="#1e1b18" stroke="#3a322d" stroke-width="3"/>
+
+                                    <!-- Shoulders & Khaki Civil Servant Jacket -->
+                                    <path d="M26 235 C28 182, 52 162, 85 154 L155 154 C188 162, 212 182, 214 235 Z" fill="url(#khakiSuit)"/>
+                                    <!-- Jacket Lapels -->
+                                    <path d="M85 154 L120 218 L94 218 L74 166 Z" fill="url(#khakiDark)"/>
+                                    <path d="M155 154 L120 218 L146 218 L166 166 Z" fill="url(#khakiDark)"/>
+                                    <!-- Inner Khaki Shirt & Tie -->
+                                    <polygon points="94,154 146,154 120,214" fill="#cbb389"/>
+                                    <polygon points="113,164 127,164 124,218 116,218" fill="#6b5635"/>
+                                    <polygon points="112,160 128,160 125,170 115,170" fill="#594629"/>
+
+                                    <!-- Shoulder Rank Insignia (อินทรธนูข้าราชการครู) -->
+                                    <rect x="44" y="152" width="38" height="11" rx="3" transform="rotate(-11 44 152)" fill="#292218" stroke="#fbbf24" stroke-width="1.5"/>
+                                    <line x1="50" y1="154" x2="76" y2="149" stroke="#fbbf24" stroke-width="2"/>
+                                    <line x1="51" y1="158" x2="77" y2="153" stroke="#fbbf24" stroke-width="2"/>
+
+                                    <rect x="158" y="145" width="38" height="11" rx="3" transform="rotate(11 158 145)" fill="#292218" stroke="#fbbf24" stroke-width="1.5"/>
+                                    <line x1="163" y1="149" x2="189" y2="154" stroke="#fbbf24" stroke-width="2"/>
+                                    <line x1="162" y1="153" x2="188" y2="158" stroke="#fbbf24" stroke-width="2"/>
+
+                                    <!-- Collar Pins & Name Badge -->
+                                    <circle cx="88" cy="168" r="3.5" fill="#fbbf24"/>
+                                    <circle cx="152" cy="168" r="3.5" fill="#fbbf24"/>
+                                    <rect x="148" y="196" width="34" height="10" rx="2" fill="#18181b" stroke="#fbbf24" stroke-width="1"/>
+                                    <line x1="153" y1="201" x2="177" y2="201" stroke="#f8fafc" stroke-width="1.5"/>
+
+                                    <!-- Neck -->
+                                    <path d="M101 128 L101 160 C101 168, 139 168, 139 160 L139 128 Z" fill="url(#skinMale1)"/>
+                                    <path d="M101 132 Q120 146 139 132 L139 144 Q120 155 101 144 Z" fill="#a86f49" opacity="0.45"/>
+
+                                    <!-- Ears -->
+                                    <ellipse cx="75" cy="96" rx="7" ry="13" fill="#d99f77"/>
+                                    <ellipse cx="165" cy="96" rx="7" ry="13" fill="#d99f77"/>
+
+                                    <!-- Head Shape -->
+                                    <path d="M77 78 C77 44, 163 44, 163 78 C163 116, 146 138, 120 138 C94 138, 77 116, 77 78 Z" fill="url(#skinMale1)"/>
+
+                                    <!-- Hair with Gray Temples -->
+                                    <path d="M75 82 C73 45, 95 30, 124 31 C152 32, 168 48, 165 82 C162 64, 152 54, 135 52 C115 50, 92 54, 75 82 Z" fill="url(#hairSaltPepper)"/>
+                                    <path d="M76 74 L81 74 L80 94 L76 92 Z" fill="#9ca3af"/>
+                                    <path d="M164 74 L159 74 L160 94 L164 92 Z" fill="#9ca3af"/>
+
+                                    <!-- Eyebrows -->
+                                    <path d="M90 78 Q101 73 111 77" stroke="#27272a" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                                    <path d="M129 77 Q139 73 150 78" stroke="#27272a" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+
+                                    <!-- Eyes with Blinking -->
+                                    <g class="eyelid-blink">
+                                        <ellipse cx="101" cy="88" rx="7.5" ry="5" fill="#ffffff"/>
+                                        <circle cx="101" cy="88" r="3.6" fill="#1e1b18"/>
+                                        <circle cx="102.2" cy="86.8" r="1.2" fill="#ffffff"/>
+
+                                        <ellipse cx="139" cy="88" rx="7.5" ry="5" fill="#ffffff"/>
+                                        <circle cx="139" cy="88" r="3.6" fill="#1e1b18"/>
+                                        <circle cx="140.2" cy="86.8" r="1.2" fill="#ffffff"/>
+                                    </g>
+
+                                    <!-- Executive Glasses -->
+                                    <rect x="88" y="80" width="26" height="16" rx="4" fill="rgba(255,255,255,0.08)" stroke="#334155" stroke-width="2"/>
+                                    <rect x="126" y="80" width="26" height="16" rx="4" fill="rgba(255,255,255,0.08)" stroke="#334155" stroke-width="2"/>
+                                    <line x1="114" y1="87" x2="126" y2="87" stroke="#334155" stroke-width="2"/>
+
+                                    <!-- Nose & Smile Lines -->
+                                    <path d="M120 88 L117 104 L124 105" stroke="#b87b52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                                    <path d="M97 108 Q93 114 96 120" stroke="#c4865c" stroke-width="1.5" fill="none" opacity="0.6"/>
+                                    <path d="M143 108 Q147 114 144 120" stroke="#c4865c" stroke-width="1.5" fill="none" opacity="0.6"/>
+
+                                    <!-- Dynamic Lip-Sync Mouth -->
+                                    <g id="mouthGroup-1">
+                                        <path id="mouthClosed-1" d="M108 118 Q120 124 132 118" stroke="#7c3f2c" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                                        <ellipse id="mouthOpen-1" cx="120" cy="119" rx="9" ry="5" fill="#63261d" stroke="#8c4634" stroke-width="1.5" class="hidden"/>
+                                        <path id="tongue-1" d="M114 121 Q120 118 126 121" fill="#d97777" class="hidden"/>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- ============================================================
+                             JUDGE 2 (CENTER): ดร.วิภาดา รัตนโชติ (ผู้ทรงคุณวุฒิ - สูทผ้าไหม)
+                             ============================================================ -->
+                        <div id="judgeSlot-2" class="judge-stage-slot flex flex-col items-center relative">
+                            <div id="judgeStatus-2" class="hidden mb-1 bg-gold-500 text-navy-950 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full shadow-lg flex items-center space-x-1.5">
+                                <span>กำลังซักถาม</span>
+                                <div class="flex items-center space-x-0.5 h-3">
+                                    <div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div>
+                                </div>
+                            </div>
+
+                            <div class="w-full max-w-[175px] sm:max-w-[225px] avatar-idle avatar-idle-delay-1">
+                                <svg viewBox="0 0 240 235" class="w-full h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <radialGradient id="skinFemale2" cx="45%" cy="38%" r="60%">
+                                            <stop offset="0%" stop-color="#fde3cf"/>
+                                            <stop offset="70%" stop-color="#f0c19e"/>
+                                            <stop offset="100%" stop-color="#d49b74"/>
+                                        </radialGradient>
+                                        <linearGradient id="navySilkBlazer" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#1e3a8a"/>
+                                            <stop offset="55%" stop-color="#172554"/>
+                                            <stop offset="100%" stop-color="#0f172a"/>
+                                        </linearGradient>
+                                        <linearGradient id="hairDarkBrown" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#362218"/>
+                                            <stop offset="60%" stop-color="#1f120c"/>
+                                            <stop offset="100%" stop-color="#120906"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Office Chair Backrest -->
+                                    <rect x="50" y="92" width="140" height="140" rx="28" fill="#1e1b18" stroke="#3a322d" stroke-width="3"/>
+
+                                    <!-- Back Hair Volume -->
+                                    <path d="M72 78 C68 125, 74 162, 86 172 L154 172 C166 162, 172 125, 168 78 Z" fill="url(#hairDarkBrown)"/>
+
+                                    <!-- Shoulders & Navy Thai Silk Blazer -->
+                                    <path d="M32 235 C35 184, 58 164, 88 156 L152 156 C182 164, 205 184, 208 235 Z" fill="url(#navySilkBlazer)"/>
+                                    <!-- Cream Silk Inner Blouse -->
+                                    <path d="M92 156 L148 156 L136 215 L104 215 Z" fill="#fef3c7"/>
+                                    <!-- Blazer Lapels with Gold Piping -->
+                                    <path d="M88 156 L112 216 L95 216 L78 168 Z" fill="#1e40af" stroke="#fbbf24" stroke-width="1"/>
+                                    <path d="M152 156 L128 216 L145 216 L162 168 Z" fill="#1e40af" stroke="#fbbf24" stroke-width="1"/>
+                                    <!-- Gold Thai Brooch -->
+                                    <circle cx="88" cy="182" r="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.2"/>
+                                    <circle cx="88" cy="182" r="2" fill="#ffffff"/>
+
+                                    <!-- Pearl Necklace -->
+                                    <path d="M98 162 Q120 174 142 162" stroke="#f8fafc" stroke-width="3.5" stroke-dasharray="1 4" stroke-linecap="round" fill="none"/>
+
+                                    <!-- Neck -->
+                                    <path d="M104 126 L104 158 C104 165, 136 165, 136 158 L136 126 Z" fill="url(#skinFemale2)"/>
+                                    <path d="M104 130 Q120 142 136 130 L136 140 Q120 150 104 140 Z" fill="#c28863" opacity="0.38"/>
+
+                                    <!-- Pearl Earrings -->
+                                    <circle cx="79" cy="103" r="3.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+                                    <circle cx="161" cy="103" r="3.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+
+                                    <!-- Head Shape -->
+                                    <path d="M80 78 C80 44, 160 44, 160 78 C160 114, 144 135, 120 135 C96 135, 80 114, 80 78 Z" fill="url(#skinFemale2)"/>
+
+                                    <!-- Soft Cheek Blush -->
+                                    <ellipse cx="95" cy="102" rx="8" ry="4.5" fill="#f43f5e" opacity="0.16"/>
+                                    <ellipse cx="145" cy="102" rx="8" ry="4.5" fill="#f43f5e" opacity="0.16"/>
+
+                                    <!-- Elegant Hair Bangs -->
+                                    <path d="M77 84 C76 44, 98 30, 122 30 C148 30, 164 46, 163 84 C158 62, 144 50, 126 48 C106 54, 88 64, 77 84 Z" fill="url(#hairDarkBrown)"/>
+                                    <path d="M96 42 Q120 36 144 43" stroke="#6b4432" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+                                    <!-- Eyebrows -->
+                                    <path d="M91 77 Q101 73 111 76" stroke="#291811" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                                    <path d="M129 76 Q139 73 149 77" stroke="#291811" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+
+                                    <!-- Expressive Eyes with Blinking -->
+                                    <g class="eyelid-blink blink-delay-1">
+                                        <ellipse cx="101" cy="87" rx="7.5" ry="5.2" fill="#ffffff"/>
+                                        <circle cx="101" cy="87" r="3.8" fill="#231712"/>
+                                        <circle cx="102.3" cy="85.6" r="1.3" fill="#ffffff"/>
+                                        <path d="M93 85 Q101 80 109 85" stroke="#1c1917" stroke-width="1.8" fill="none"/>
+
+                                        <ellipse cx="139" cy="87" rx="7.5" ry="5.2" fill="#ffffff"/>
+                                        <circle cx="139" cy="87" r="3.8" fill="#231712"/>
+                                        <circle cx="140.3" cy="85.6" r="1.3" fill="#ffffff"/>
+                                        <path d="M131 85 Q139 80 147 85" stroke="#1c1917" stroke-width="1.8" fill="none"/>
+                                    </g>
+
+                                    <!-- Nose -->
+                                    <path d="M120 87 L118 101 L123 102" stroke="#c78d67" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+                                    <!-- Dynamic Lip-Sync Mouth -->
+                                    <g id="mouthGroup-2">
+                                        <path id="mouthClosed-2" d="M109 115 Q120 122 131 115" stroke="#be4b5c" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                                        <ellipse id="mouthOpen-2" cx="120" cy="116" rx="8.5" ry="4.8" fill="#7f1d2e" stroke="#be4b5c" stroke-width="1.6" class="hidden"/>
+                                        <path id="tongue-2" d="M114 118 Q120 115 126 118" fill="#f472b6" class="hidden"/>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- ============================================================
+                             JUDGE 3 (RIGHT): คุณลุงประเสริฐ สุขสวัสดิ์ (ผู้แทนชุมชน - เสื้อพระราชทาน)
+                             ============================================================ -->
+                        <div id="judgeSlot-3" class="judge-stage-slot flex flex-col items-center relative">
+                            <div id="judgeStatus-3" class="hidden mb-1 bg-gold-500 text-navy-950 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full shadow-lg flex items-center space-x-1.5">
+                                <span>กำลังซักถาม</span>
+                                <div class="flex items-center space-x-0.5 h-3">
+                                    <div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div>
+                                </div>
+                            </div>
+
+                            <div class="w-full max-w-[175px] sm:max-w-[225px] avatar-idle avatar-idle-delay-2">
+                                <svg viewBox="0 0 240 235" class="w-full h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <radialGradient id="skinElder3" cx="45%" cy="40%" r="60%">
+                                            <stop offset="0%" stop-color="#ecc09c"/>
+                                            <stop offset="70%" stop-color="#d49b72"/>
+                                            <stop offset="100%" stop-color="#b37850"/>
+                                        </radialGradient>
+                                        <linearGradient id="thaiSilkGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#fef3c7"/>
+                                            <stop offset="50%" stop-color="#f3d899"/>
+                                            <stop offset="100%" stop-color="#d4af63"/>
+                                        </linearGradient>
+                                        <linearGradient id="silverHair" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#e2e8f0"/>
+                                            <stop offset="60%" stop-color="#94a3b8"/>
+                                            <stop offset="100%" stop-color="#64748b"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Office Chair Backrest -->
+                                    <rect x="48" y="90" width="144" height="142" rx="28" fill="#1e1b18" stroke="#3a322d" stroke-width="3"/>
+
+                                    <!-- Shoulders & Formal Thai Phraratchathan Silk Shirt -->
+                                    <path d="M26 235 C28 182, 54 162, 86 154 L154 154 C186 162, 212 182, 214 235 Z" fill="url(#thaiSilkGold)"/>
+                                    <!-- Standing Collar -->
+                                    <path d="M96 148 L144 148 L148 164 L92 164 Z" fill="#e5c175" stroke="#b89246" stroke-width="1.5"/>
+                                    <!-- Center Placket & Traditional Buttons -->
+                                    <rect x="115" y="164" width="10" height="70" fill="#e5c175"/>
+                                    <circle cx="120" cy="174" r="2.5" fill="#92400e"/>
+                                    <circle cx="120" cy="192" r="2.5" fill="#92400e"/>
+                                    <circle cx="120" cy="210" r="2.5" fill="#92400e"/>
+                                    <rect x="150" y="190" width="32" height="12" rx="2" fill="#b45309" opacity="0.25"/>
+
+                                    <!-- Neck -->
+                                    <path d="M100 126 L100 152 C100 158, 140 158, 140 152 L140 126 Z" fill="url(#skinElder3)"/>
+
+                                    <!-- Ears -->
+                                    <ellipse cx="74" cy="96" rx="7.5" ry="14" fill="#c98f67"/>
+                                    <ellipse cx="166" cy="96" rx="7.5" ry="14" fill="#c98f67"/>
+
+                                    <!-- Head Shape -->
+                                    <path d="M76 78 C76 44, 164 44, 164 78 C164 116, 146 138, 120 138 C94 138, 76 116, 76 78 Z" fill="url(#skinElder3)"/>
+
+                                    <!-- Silver-Gray Hair -->
+                                    <path d="M75 82 C74 44, 96 30, 120 30 C144 30, 166 44, 165 82 C161 62, 148 52, 120 52 C92 52, 79 62, 75 82 Z" fill="url(#silverHair)"/>
+
+                                    <!-- Friendly Wrinkles -->
+                                    <path d="M102 62 Q120 60 138 62" stroke="#b0754d" stroke-width="1.2" fill="none" opacity="0.5"/>
+                                    <path d="M94 106 Q89 114 94 122" stroke="#b0754d" stroke-width="1.6" fill="none" opacity="0.65"/>
+                                    <path d="M146 106 Q151 114 146 122" stroke="#b0754d" stroke-width="1.6" fill="none" opacity="0.65"/>
+
+                                    <!-- Silver Eyebrows -->
+                                    <path d="M89 77 Q100 72 111 76" stroke="#64748b" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                                    <path d="M129 76 Q140 72 151 77" stroke="#64748b" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+
+                                    <!-- Kind Eyes with Blinking -->
+                                    <g class="eyelid-blink blink-delay-2">
+                                        <ellipse cx="100" cy="88" rx="7.2" ry="4.8" fill="#ffffff"/>
+                                        <circle cx="100" cy="88" r="3.5" fill="#1e1b18"/>
+                                        <circle cx="101.2" cy="86.8" r="1.1" fill="#ffffff"/>
+
+                                        <ellipse cx="140" cy="88" rx="7.2" ry="4.8" fill="#ffffff"/>
+                                        <circle cx="140" cy="88" r="3.5" fill="#1e1b18"/>
+                                        <circle cx="141.2" cy="86.8" r="1.1" fill="#ffffff"/>
+                                    </g>
+
+                                    <!-- Nose -->
+                                    <path d="M120 88 L117 104 L125 105" stroke="#a66c46" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+                                    <!-- Dynamic Lip-Sync Mouth -->
+                                    <g id="mouthGroup-3">
+                                        <path id="mouthClosed-3" d="M107 117 Q120 125 133 117" stroke="#7c3f2c" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                                        <ellipse id="mouthOpen-3" cx="120" cy="118" rx="9" ry="5" fill="#63261d" stroke="#8c4634" stroke-width="1.5" class="hidden"/>
+                                        <path id="tongue-3" d="M114 120 Q120 117 126 120" fill="#d97777" class="hidden"/>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 3. POLISHED MAHOGANY CONFERENCE TABLE, DESK MICROPHONES & FOLDERS -->
+                <div class="relative z-30">
+                    <!-- Table Top Surface -->
+                    <div class="wood-table-surface h-6 sm:h-8 w-full relative flex items-center justify-around px-4">
+                        <div class="flex items-center space-x-3">
+                            <span id="micLed-1" class="w-2.5 h-2.5 rounded-full bg-slate-500 shadow"></span>
+                            <div class="w-1 h-5 bg-zinc-800 rounded-t-full -mt-4 transform -rotate-12"></div>
+                            <div class="hidden sm:block w-9 h-5 bg-amber-50/90 rounded-sm shadow-sm transform rotate-6 border border-amber-300"></div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span id="micLed-2" class="w-2.5 h-2.5 rounded-full bg-slate-500 shadow"></span>
+                            <div class="w-1 h-5 bg-zinc-800 rounded-t-full -mt-4"></div>
+                            <div class="hidden sm:block w-10 h-5 bg-white/95 rounded-sm shadow-sm transform -rotate-3 border border-slate-300"></div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span id="micLed-3" class="w-2.5 h-2.5 rounded-full bg-slate-500 shadow"></span>
+                            <div class="w-1 h-5 bg-zinc-800 rounded-t-full -mt-4 transform rotate-12"></div>
+                            <div class="hidden sm:block w-9 h-5 bg-amber-50/90 rounded-sm shadow-sm transform -rotate-6 border border-amber-300"></div>
+                        </div>
+                    </div>
+
+                    <!-- Table Front Edge with Official Brass/Acrylic Nameplates -->
+                    <div class="wood-table-front py-2.5 px-2 sm:px-6 grid grid-cols-3 gap-1.5 sm:gap-4">
+                        <div id="plate-1" class="bg-gradient-to-b from-navy-900 to-navy-950 border border-gold-500/70 rounded-lg py-1.5 px-2 text-center shadow-md transition-all">
+                            <p class="text-[10px] sm:text-xs font-bold text-gold-400 truncate">ผอ.สมชาย วัฒนากูล</p>
+                            <p class="text-[9px] sm:text-[11px] text-slate-200 truncate">ประธานกรรมการ</p>
+                        </div>
+                        <div id="plate-2" class="bg-gradient-to-b from-navy-900 to-navy-950 border border-gold-500/70 rounded-lg py-1.5 px-2 text-center shadow-md transition-all">
+                            <p class="text-[10px] sm:text-xs font-bold text-gold-400 truncate">ดร.วิภาดา รัตนโชติ</p>
+                            <p class="text-[9px] sm:text-[11px] text-slate-200 truncate">กรรมการผู้ทรงคุณวุฒิ</p>
+                        </div>
+                        <div id="plate-3" class="bg-gradient-to-b from-navy-900 to-navy-950 border border-gold-500/70 rounded-lg py-1.5 px-2 text-center shadow-md transition-all">
+                            <p class="text-[10px] sm:text-xs font-bold text-gold-400 truncate">คุณลุงประเสริฐ สุขสวัสดิ์</p>
+                            <p class="text-[9px] sm:text-[11px] text-slate-200 truncate">กรรมการผู้แทนชุมชน</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. QUESTION SUBTITLE / DIALOGUE BOX ATTACHED TO STAGE -->
+                <div class="bg-navy-950 text-white p-5 sm:p-7 border-t border-gold-500/40">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span id="questionCategoryTag" class="px-3 py-1 rounded-full text-xs font-medium bg-gold-500/20 text-gold-400 border border-gold-500/30">
+                                หมวดหมู่
+                            </span>
+                            <span id="questionInterviewerTag" class="text-xs sm:text-sm text-amber-200 font-medium">
+                                ถามโดย: ประธานกรรมการ
+                            </span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button id="toggleBlindBtn" onclick="toggleBlindInRoom()" class="inline-flex items-center space-x-1.5 bg-navy-900 hover:bg-navy-800 text-slate-300 border border-navy-700 px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer" title="ซ่อนหรือแสดงข้อความคำถาม">
+                                <i id="blindEyeIcon" class="fa-solid fa-eye-slash"></i>
+                                <span id="blindBtnText">ซ่อนคำถาม</span>
+                            </button>
+                            <button onclick="speakCurrentQuestion()" class="inline-flex items-center space-x-1.5 bg-navy-800 hover:bg-navy-700 text-gold-400 border border-gold-500/40 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>ให้กรรมการถามอีกครั้ง</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question Subtitle Container -->
+                    <div id="questionSubtitleBox" class="flex items-start space-x-3 sm:space-x-4">
+                        <i class="fa-solid fa-quote-left text-2xl sm:text-3xl text-gold-500/50 shrink-0 mt-1"></i>
+                        <p id="questionText" class="text-base sm:text-xl font-medium leading-relaxed text-white">
+                            กำลังโหลดคำถาม...
+                        </p>
+                    </div>
+
+                    <!-- Blind Listening Placeholder -->
+                    <div id="blindListeningPlaceholder" class="hidden bg-navy-900/90 border border-gold-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-ear-listen"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gold-300">โหมดฟังอย่างเดียว (Blind Mode เปิดใช้งานอยู่)</p>
+                                <p class="text-xs text-slate-300">ตั้งใจฟังเสียงกรรมการถามให้จับใจความสำคัญ หากฟังไม่ทันกดปุ่ม "ให้กรรมการถามอีกครั้ง"</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleBlindInRoom()" class="text-xs bg-navy-800 hover:bg-navy-700 text-white px-3 py-1.5 rounded-lg border border-navy-600 shrink-0 cursor-pointer">
+                            แสดงข้อความคำถาม
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 VOICE-ONLY LIVE SPEAKING STUDIO (NO TEXT INPUT)
+                 ========================================== -->
+            <div id="voiceStudioCard" class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-slate-200 space-y-5">
+                
+                <!-- Studio Header & Think Countdown -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="inline-flex items-center text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full mb-1">
+                            <i class="fa-solid fa-microphone-lines mr-1.5"></i> โหมดพูดตอบสด (ไม่มีช่องพิมพ์แก้ไข)
+                        </span>
+                        <h3 class="font-bold text-navy-900 text-lg sm:text-xl">สตูดิโอพูดตอบคำถามด้วยเสียงสด</h3>
+                    </div>
+
+                    <!-- Think Countdown Pill -->
+                    <div id="thinkCountdownBox" class="hidden items-center space-x-2 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 rounded-2xl shadow-xs">
+                        <i class="fa-solid fa-brain text-gold-600 animate-pulse"></i>
+                        <span class="text-xs sm:text-sm font-semibold">เวลาคิดเรียบเรียงคำตอบ:</span>
+                        <span id="thinkSecondsDisplay" class="font-mono font-bold text-lg text-gold-600">10</span>
+                        <span class="text-xs">วิ</span>
+                    </div>
+                </div>
+
+                <!-- Central Microphone Action & Real-Time Audio Visualizer -->
+                <div class="bg-gradient-to-b from-slate-900 to-navy-950 rounded-2xl p-6 sm:p-8 text-center text-white relative overflow-hidden border border-navy-800 shadow-inner">
+                    
+                    <p id="voiceStagePrompt" class="text-sm sm:text-base font-medium text-gold-300 mb-4">
+                        กำลังรอให้กรรมการถามคำถามจบ... หรือกดปุ่มด้านล่างเพื่อเริ่มพูดตอบได้ทันที
+                    </p>
+
+                    <!-- Real-Time Web Audio API Frequency Bars Canvas -->
+                    <div class="max-w-md mx-auto h-16 mb-5 bg-navy-900/80 rounded-xl border border-navy-800 flex items-center justify-center px-4 overflow-hidden">
+                        <canvas id="audioVisualizerCanvas" class="w-full h-full"></canvas>
+                    </div>
+
+                    <!-- Big Voice Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <!-- Start Speaking Button -->
+                        <button id="startSpeakBtn" onclick="startVoiceResponse()" class="w-full sm:w-auto bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg shadow-rose-950/50 transition transform active:scale-95 flex items-center justify-center space-x-3 cursor-pointer">
+                            <span class="w-3.5 h-3.5 rounded-full bg-white animate-ping"></span>
+                            <i class="fa-solid fa-microphone text-xl"></i>
+                            <span>กดเพื่อเริ่มพูดตอบ</span>
+                        </button>
+
+                        <!-- Finish & Submit Voice Answer Button -->
+                        <button id="finishSpeakBtn" onclick="finishVoiceResponseAndEvaluate()" class="hidden w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg shadow-emerald-950/50 transition transform active:scale-95 flex items-center justify-center space-x-3 cursor-pointer">
+                            <i class="fa-solid fa-circle-check text-xl"></i>
+                            <span>พูดจบแล้ว / ส่งคำตอบ</span>
+                        </button>
+                    </div>
+
+                    <!-- Live Recording Status & Skip -->
+                    <div class="mt-4 flex items-center justify-center space-x-4 text-xs text-slate-400">
+                        <span><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>ระบบบันทึกเสียงจริงเพื่อเล่นซ้ำหลังตอบจบ</span>
+                        <span>•</span>
+                        <button onclick="skipQuestion()" class="text-slate-300 hover:text-white underline cursor-pointer">ข้ามข้อนี้</button>
+                    </div>
+                </div>
+
+                <!-- Read-Only Live Speech-to-Text Transcript Monitor -->
+                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-navy-900 flex items-center">
+                            <i class="fa-solid fa-closed-captioning text-indigo-600 mr-1.5 text-sm"></i>
+                            บันทึกถอดเสียงพูดสดอัตโนมัติ (Read-Only Live Transcript)
+                        </span>
+                        <span id="liveWordCountBadge" class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full">
+                            0 คำ / 0 วินาที
+                        </span>
+                    </div>
+                    <div id="liveTranscriptDisplay" class="min-h-[84px] max-h-40 overflow-y-auto bg-white rounded-xl p-3.5 border border-slate-200 text-sm sm:text-base font-body text-slate-700 leading-relaxed select-none">
+                        <span class="text-slate-400 italic">เมื่อคุณกดปุ่มไมโครโฟนและเริ่มพูด ข้อความที่ระบบได้ยินจะปรากฏขึ้นที่นี่แบบเรียลไทม์...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 DETAILED RUBRIC, AUDIO PLAYBACK & COACHING FEEDBACK CARD
+                 ========================================== -->
+            <div id="evaluationPanel" class="hidden space-y-6">
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200/80 pb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm">
+                                <i class="fa-solid fa-headphones-simple"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-emerald-950 text-lg">วิเคราะห์การพูด & แนวทางการตอบระดับท็อป</h3>
+                                <p class="text-xs text-emerald-700">ฟังเสียงตัวเองย้อนหลัง เช็กคีย์เวิร์ด และจังหวะการพูด</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="speakingStatsPill" class="bg-white border border-emerald-200 px-3.5 py-1.5 rounded-xl text-xs font-bold text-navy-900 shadow-xs">
+                                เวลาที่ใช้พูด: 0 วินาที
+                            </span>
+                            <span id="pacingFeedbackPill" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs">
+                                จังหวะพอดี
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Candidate Voice Playback & Read-Only Transcript Box -->
+                    <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-bold text-navy-900 text-sm sm:text-base flex items-center">
+                                    <i class="fa-solid fa-volume-high text-rose-600 mr-2"></i> เทปบันทึกเสียงคำตอบของคุณในข้อนี้
+                                </h4>
+                                <p class="text-xs text-slate-500">กดฟังเสียงตัวเองเพื่อเช็กความชัดเจน ความมั่นใจ และหางเสียง "ครับ/ค่ะ"</p>
+                            </div>
+                            <div id="audioPlayerContainer" class="w-full sm:w-auto min-w-[260px]"></div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <span class="text-xs font-bold text-slate-500 block mb-1">ข้อความที่ระบบถอดเสียงจากคำพูดของคุณ:</span>
+                            <p id="finalTranscriptReview" class="text-sm text-slate-800 font-body leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Left: What Panel Looks For & Keywords -->
+                        <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
+                            <div>
+                                <h4 class="font-bold text-navy-900 text-sm sm:text-base mb-1.5 flex items-center">
+                                    <i class="fa-solid fa-magnifying-glass-chart text-indigo-600 mr-2"></i> สิ่งที่กรรมการประเมินในข้อนี้
+                                </h4>
+                                <p id="evalCriteria" class="text-sm text-slate-700 font-body leading-relaxed"></p>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-navy-900 text-sm sm:text-base mb-2 flex items-center">
+                                    <i class="fa-solid fa-key text-gold-500 mr-2"></i> คีย์เวิร์ดสำคัญ (สีเขียว = ตรวจพบในเสียงพูด)
+                                </h4>
+                                <div id="evalKeywords" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-navy-900 text-sm sm:text-base mb-1.5 flex items-center">
+                                    <i class="fa-solid fa-bullseye text-emerald-600 mr-2"></i> โครงสร้างการตอบให้ได้คะแนนเต็ม (STAR / PREP)
+                                </h4>
+                                <p id="evalStructure" class="text-sm text-slate-700 font-body leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Model Answer & Red Flags -->
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm">
+                                <h4 class="font-bold text-emerald-800 text-sm sm:text-base mb-2 flex items-center">
+                                    <i class="fa-solid fa-comment-dots mr-2"></i> ตัวอย่างสคริปต์คำพูดตอบระดับยอดเยี่ยม
+                                </h4>
+                                <p id="evalSampleAnswer" class="text-sm text-slate-700 font-body leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100 italic"></p>
+                            </div>
+
+                            <div class="bg-rose-50/90 rounded-2xl p-4 border border-rose-200">
+                                <h4 class="font-bold text-rose-800 text-xs sm:text-sm mb-1.5 flex items-center">
+                                    <i class="fa-solid fa-triangle-exclamation mr-2"></i> จุดตายที่ต้องระวัง / สิ่งที่ห้ามพูด!
+                                </h4>
+                                <p id="evalPitfalls" class="text-xs sm:text-sm text-rose-700 font-body leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3-Criteria K.K.S. Self-Assessment Rubric -->
+                    <div class="bg-white rounded-2xl p-5 border border-emerald-200 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h4 class="font-bold text-navy-900 text-sm sm:text-base">ให้คะแนนตนเองตาม 3 องค์ประกอบเกณฑ์ ก.ค.ศ. (เต็ม 15 คะแนน/ข้อ)</h4>
+                                <p class="text-xs text-slate-500">เลื่อนแถบคะแนนตามคุณภาพเสียงพูดและไหวพริบที่คุณเพิ่งฟังย้อนหลัง</p>
+                            </div>
+                            <span class="bg-navy-900 text-gold-400 font-bold text-sm px-3.5 py-1 rounded-xl">
+                                คะแนนข้อนี้: <span id="questionSubtotalScore">12</span> / 15
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Criterion 1 -->
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <div class="flex justify-between text-xs font-bold text-navy-900 mb-1.5">
+                                    <span>1. บุคลิกภาพและท่วงทีวาจา</span>
+                                    <span id="rubricVal-1" class="text-gold-600">4 / 5</span>
+                                </div>
+                                <input type="range" id="rubricSlider-1" min="1" max="5" value="4" oninput="updateRubricScore()" class="w-full accent-navy-800 cursor-pointer">
+                            </div>
+                            <!-- Criterion 2 -->
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <div class="flex justify-between text-xs font-bold text-navy-900 mb-1.5">
+                                    <span>2. ปฏิภาณไหวพริบและแก้ปัญหา</span>
+                                    <span id="rubricVal-2" class="text-gold-600">4 / 5</span>
+                                </div>
+                                <input type="range" id="rubricSlider-2" min="1" max="5" value="4" oninput="updateRubricScore()" class="w-full accent-navy-800 cursor-pointer">
+                            </div>
+                            <!-- Criterion 3 -->
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <div class="flex justify-between text-xs font-bold text-navy-900 mb-1.5">
+                                    <span>3. เจตคติและอุดมการณ์วิชาชีพ</span>
+                                    <span id="rubricVal-3" class="text-gold-600">4 / 5</span>
+                                </div>
+                                <input type="range" id="rubricSlider-3" min="1" max="5" value="4" oninput="updateRubricScore()" class="w-full accent-navy-800 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Question Button -->
+                    <div class="flex justify-end pt-1">
+                        <button id="nextQuestionBtn" onclick="goToNextQuestion()" class="w-full sm:w-auto bg-gradient-to-r from-gold-400 to-gold-600 hover:from-gold-300 hover:to-gold-500 text-navy-950 font-bold px-8 py-3.5 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center cursor-pointer">
+                            <span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             VIEW 3: FINAL SCORECARD SUMMARY REPORT (100-POINT SCALE)
+             ========================================== -->
+        <div id="summaryView" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200">
+                <!-- Header Banner -->
+                <div class="text-center max-w-2xl mx-auto mb-8">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center text-3xl mx-auto mb-4 shadow-md">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-navy-900 mb-1">ใบสรุปผลการประเมินสอบสัมภาษณ์ (ภาค ค)</h2>
+                    <p id="sumCandidateName" class="text-base font-semibold text-gold-600">ผู้เข้าสอบ: ว่าที่ข้าราชการครู</p>
+                    <p id="sumCandidateMajor" class="text-xs text-slate-500 mt-0.5">กลุ่มวิชาเอก: ทั่วไป</p>
+                </div>
+
+                <!-- 100-Point Overall Score & Metrics Grid -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-gradient-to-br from-navy-900 to-navy-800 p-4 rounded-2xl text-white text-center shadow-md">
+                        <p class="text-xs text-gold-300 mb-1">คะแนนประเมินรวม (เต็ม 100)</p>
+                        <p class="text-3xl font-bold text-gold-400"><span id="sumScore100">85</span><span class="text-sm font-normal text-slate-300"> / 100</span></p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                        <p class="text-xs text-slate-500 mb-1">ระดับความพร้อมบรรจุ</p>
+                        <p id="sumReadiness" class="text-base sm:text-lg font-bold text-emerald-600 mt-1">พร้อมบรรจุ 🌟</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                        <p class="text-xs text-slate-500 mb-1">อัตราตรวจพบคีย์เวิร์ด</p>
+                        <p id="sumKeywordRate" class="text-2xl font-bold text-indigo-600">80%</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                        <p class="text-xs text-slate-500 mb-1">เวลาพูดเฉลี่ยต่อข้อ</p>
+                        <p id="sumAvgSpeakTime" class="text-2xl font-bold text-navy-900">65 วิ</p>
+                    </div>
+                </div>
+
+                <!-- 3-Component K.K.S. Visual Progress Bars -->
+                <div class="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200 mb-8 space-y-4">
+                    <h3 class="font-bold text-navy-900 text-base flex items-center">
+                        <i class="fa-solid fa-chart-simple text-gold-600 mr-2"></i> กราฟวิเคราะห์คะแนนแยกตาม 3 องค์ประกอบ (เกณฑ์ ก.ค.ศ.)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Bar 1 -->
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-navy-900">1. บุคลิกภาพและท่วงทีวาจา</span>
+                                <span id="compPct-1" class="text-emerald-600">80%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="compBar-1" class="h-full bg-emerald-500 rounded-full transition-all duration-700" style="width: 80%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">ความมั่นใจ น้ำเสียง จังหวะการพูด</p>
+                        </div>
+                        <!-- Bar 2 -->
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-navy-900">2. ปฏิภาณไหวพริบและแก้ปัญหา</span>
+                                <span id="compPct-2" class="text-indigo-600">80%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="compBar-2" class="h-full bg-indigo-500 rounded-full transition-all duration-700" style="width: 80%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">การตอบตรงประเด็น คีย์เวิร์ด และไหวพริบ</p>
+                        </div>
+                        <!-- Bar 3 -->
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-navy-900">3. เจตคติและอุดมการณ์วิชาชีพ</span>
+                                <span id="compPct-3" class="text-gold-600">80%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="compBar-3" class="h-full bg-gold-500 rounded-full transition-all duration-700" style="width: 80%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">ความรักศรัทธาวิชาชีพครูและคุณธรรม</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strengths & Actionable Coaching -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5">
+                        <h4 class="font-bold text-emerald-900 text-sm mb-2 flex items-center">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i> จุดเด่นที่ทำได้ดีมากในรอบนี้
+                        </h4>
+                        <p id="sumStrengths" class="text-xs sm:text-sm text-emerald-800 font-body leading-relaxed"></p>
+                    </div>
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-5">
+                        <h4 class="font-bold text-amber-900 text-sm mb-2 flex items-center">
+                            <i class="fa-solid fa-lightbulb text-gold-600 mr-2"></i> คำแนะนำเพิ่มเติมก่อนเข้าห้องสอบจริง
+                        </h4>
+                        <p id="sumImprovements" class="text-xs sm:text-sm text-amber-900 font-body leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Detailed Review & Audio Recordings per Question -->
+                <div class="space-y-4 mb-8">
+                    <h3 class="font-bold text-navy-900 text-lg border-b border-slate-200 pb-2">
+                        <i class="fa-solid fa-list-check mr-2 text-gold-600"></i>บันทึกเสียงพูดและผลการประเมินรายข้อ
+                    </h3>
+                    <div id="summaryDetailsList" class="space-y-4"></div>
+                </div>
+
+                <!-- Action Buttons (Download .txt, Print PDF, Copy, Restart) -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-slate-100 no-print">
+                    <button onclick="downloadSummaryTxt()" class="bg-navy-800 hover:bg-navy-900 text-white font-medium px-5 py-3 rounded-xl transition flex items-center cursor-pointer text-sm">
+                        <i class="fa-solid fa-file-arrow-down mr-2 text-gold-400"></i> ดาวน์โหลดรายงาน (.txt)
+                    </button>
+                    <button onclick="window.print()" class="bg-indigo-700 hover:bg-indigo-800 text-white font-medium px-5 py-3 rounded-xl transition flex items-center cursor-pointer text-sm">
+                        <i class="fa-solid fa-print mr-2"></i> พิมพ์ / บันทึกเป็น PDF
+                    </button>
+                    <button onclick="copySummaryToClipboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium px-5 py-3 rounded-xl transition flex items-center cursor-pointer text-sm">
+                        <i class="fa-regular fa-copy mr-2"></i> คัดลอกข้อความ
+                    </button>
+                    <button onclick="resetToSetup()" class="bg-gradient-to-r from-gold-400 to-gold-600 hover:from-gold-300 hover:to-gold-500 text-navy-950 font-bold px-7 py-3 rounded-xl shadow-md transition flex items-center cursor-pointer text-sm">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> ฝึกซ้อมรอบใหม่
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 text-slate-400 text-xs py-5 mt-12 border-t border-navy-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-1">
+            <p class="text-slate-300 font-medium">ระบบจำลองห้องสอบสัมภาษณ์ ภาค ค ตำแหน่งครูผู้ช่วย (Voice-Only Edition)</p>
+            <p>ขอให้ว่าที่ข้าราชการครูทุกท่านประสบความสำเร็จในการสอบสัมภาษณ์ และได้บรรจุในโรงเรียนที่ตั้งใจครับ 🇹🇭</p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC & 30-QUESTION BANK
+         ========================================== -->
+    <script>
+        /**
+         * 1. CATEGORIES & 30-QUESTION BANK (5 QUESTIONS PER CATEGORY)
+         * Interviewers: 1 = ผอ.สมชาย (ประธานฯ), 2 = ดร.วิภาดา (ผู้ทรงคุณวุฒิ), 3 = คุณลุงประเสริฐ (ผู้แทนชุมชน)
+         */
+        const CATEGORIES = [
+            {
+                id: 'ideology',
+                title: '1. อุดมการณ์ความเป็นครู & แรงบันดาลใจ',
+                icon: 'fa-heart',
+                color: 'bg-rose-50 text-rose-600 border-rose-200',
+                desc: 'แนะนำตัว แรงบันดาลใจ จุดยืนในวิชาชีพครู และเป้าหมายในอนาคต (5 ข้อ)'
+            },
+            {
+                id: 'pedagogy',
+                title: '2. การจัดการเรียนรู้ยุคใหม่ & AI',
+                icon: 'fa-laptop-code',
+                color: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+                desc: 'Active Learning การใช้ AI ช่วยสอน และสื่อการสอนสมัยใหม่ (5 ข้อ)'
+            },
+            {
+                id: 'psychology',
+                title: '3. จิตวิทยาผู้เรียน & แก้ปัญหาชั้นเรียน',
+                icon: 'fa-children',
+                color: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+                desc: 'ระบบดูแลช่วยเหลือนักเรียน เด็กติดเกม บูลลี่ และความแตกต่างระหว่างบุคคล (5 ข้อ)'
+            },
+            {
+                id: 'school_community',
+                title: '4. โรงเรียนขนาดเล็ก, ภาระงาน & ชุมชน',
+                icon: 'fa-school',
+                color: 'bg-amber-50 text-amber-600 border-amber-200',
+                desc: 'การสอนไม่ตรงเอก งานธุรการ/พัสดุ การปรับตัวและการมีส่วนร่วมกับชุมชน (5 ข้อ)'
+            },
+            {
+                id: 'ethics_law',
+                title: '5. วินัย, จรรยาบรรณ & กฎหมายการศึกษา',
+                icon: 'fa-scale-balanced',
+                color: 'bg-purple-50 text-purple-600 border-purple-200',
+                desc: 'จรรยาบรรณวิชาชีพครู พ.ร.บ.การศึกษา สิทธิเด็ก และการวางตัวในโซเชียล (5 ข้อ)'
+            },
+            {
+                id: 'situational',
+                title: '6. คำถามวัดไหวพริบ & สถานการณ์กดดัน',
+                icon: 'fa-bolt',
+                color: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                desc: 'สถานการณ์เฉพาะหน้า การรับมือผู้ปกครอง และการตอบคำถามกดดัน (5 ข้อ)'
+            }
+        ];
+
+        const QUESTION_BANK = [
+            // --- Category 1: Ideology & Inspiration (5 Questions) ---
+            {
+                id: 101,
+                category: 'ideology',
+                interviewer: 1,
+                question: "สวัสดีครับคุณ{NAME} ก่อนอื่นเลย เชิญแนะนำตัวเองให้คณะกรรมการรู้จักสั้น ๆ พร้อมเล่าถึงจุดเปลี่ยนหรือแรงบันดาลใจที่ทำให้คุณเลือกเส้นทาง 'วิชาชีพครูวิชาเอก{MAJOR}' ครับ",
+                criteria: "ประเมินบุคลิกภาพ ความมั่นใจ การลำดับความคิด และความรักศรัทธาในวิชาชีพครูอย่างแท้จริง",
+                keywords: ["แรงบันดาลใจ", "พัฒนาผู้เรียน", "วิชาเอก", "ความตั้งใจ"],
+                structure: "1. ทักทายและแนะนำชื่อ-ประวัติการศึกษาสั้น ๆ (20 วิ) 2. เล่าเหตุการณ์/บุคคลต้นแบบที่เป็นจุดเปลี่ยน (40 วิ) 3. เชื่อมโยงเป้าหมายในการนำความรู้วิชาเอกมาพัฒนาเด็ก (30 วิ)",
+                sampleAnswer: "กราบเรียนท่านประธานและคณะกรรมการทุกท่านครับ/ค่ะ ดิฉัน/กระผม {NAME} สำเร็จการศึกษาสาขาวิชา{MAJOR} แรงบันดาลใจสำคัญที่ทำให้อยากเป็นครู มาจากคุณครูในวัยเด็กที่มองเห็นศักยภาพและให้โอกาสทางการเรียนรู้ จนเปลี่ยนชีวิตเด็กคนหนึ่งให้เติบโตมาได้ วันนี้จึงตั้งใจนำความรู้ความเชี่ยวชาญในวิชาเอก{MAJOR} มาสร้างห้องเรียนที่อบอุ่นและจุดประกายความฝันให้ลูกศิษย์ครับ/ค่ะ",
+                pitfalls: "หลีกเลี่ยงการพูดแนะนำตัวเยิ่นเย้อเกิน 2 นาที หรือตอบว่า 'สอบเพราะครอบครัวบังคับ/อยากได้สวัสดิการข้าราชการ'"
+            },
+            {
+                id: 102,
+                category: 'ideology',
+                interviewer: 1,
+                question: "ในมุมมองของคุณ คำว่า 'ครูที่ดี' กับ 'ครูเก่ง' แตกต่างกันอย่างไร และตัวคุณเองตั้งเป้าหมายว่าจะเป็นครูแบบไหนครับ?",
+                criteria: "ประเมินทัศนคติและปรัชญาการทำงานที่สมดุลระหว่าง 'คุณธรรมจริยธรรม' และ 'สมรรถนะการสอน'",
+                keywords: ["คุณธรรม", "แบบอย่างที่ดี", "พัฒนาตนเอง", "ควบคู่กัน"],
+                structure: "1. นิยามครูเก่ง (เชี่ยวชาญการสอน เทคนิคดี) 2. นิยามครูดี (มีคุณธรรม รักและเข้าใจศิษย์) 3. สรุปว่าต้องบูรณาการทั้งสองอย่างเข้าด้วยกัน",
+                sampleAnswer: "ในมุมมองของดิฉัน/กระผม 'ครูเก่ง' คือครูที่มีความรู้ลึกซึ้งในวิชาเอกและถ่ายทอดเก่ง ส่วน 'ครูดี' คือครูที่มีคุณธรรม จริยธรรม รักและเข้าใจผู้เรียนอย่างแท้จริง ซึ่งหากเก่งอย่างเดียวแต่อาจขาดความเมตตา หรือดีอย่างเดียวแต่อาจสอนไม่เข้าใจ จึงตั้งเป้าหมายที่จะเป็นทั้ง 'ครูดีและครูเก่ง' ควบคู่กัน คือประพฤติตนเป็นแบบอย่างที่ดี พร้อมพัฒนาทักษะการสอนให้ทันสมัยอยู่เสมอครับ/ค่ะ",
+                pitfalls: "อย่าเลือกตอบเพียงด้านใดด้านหนึ่งแล้วปฏิเสธอีกด้าน เพราะความเป็นครูมืออาชีพต้องมีทั้งศาสตร์และศิลป์"
+            },
+            {
+                id: 103,
+                category: 'ideology',
+                interviewer: 3,
+                question: "หากคุณได้บรรจุเป็นครูผู้ช่วยแล้ว ต้องเจอกับความเหนื่อยล้า งานหนัก หรือคำวิพากษ์วิจารณ์ คุณมีวิธีเติมไฟและรักษาอุดมการณ์ความเป็นครูให้คงอยู่ได้อย่างไร?",
+                criteria: "ประเมินความยืดหยุ่นทางอารมณ์ (Resilience) ทัศนคติเชิงบวก และความอดทนต่อแรงกดดัน",
+                keywords: ["รอยยิ้มของนักเรียน", "เป้าหมาย", "เรียนรู้", "กัลยาณมิตร"],
+                structure: "1. ยอมรับความจริงว่าทุกอาชีพย่อมมีอุปสรรค 2. ระบุแหล่งเติมพลังใจ (พัฒนาการของศิษย์ เพื่อนร่วมงาน ครอบครัว) 3. มองปัญหาเป็นบทเรียนพัฒนาตนเอง",
+                sampleAnswer: "ทุกครั้งที่รู้สึกเหนื่อยหรือท้อ สิ่งที่เติมพลังให้ดิฉัน/กระผม ได้ดีที่สุดคือ 'แววตาและพัฒนาการของลูกศิษย์' ครับ/ค่ะ เพียงเห็นเด็กอ่านออกเขียนได้ หรือมีรอยยิ้มเวลาเรียน ก็ทำให้หายเหนื่อยทันที นอกจากนี้จะน้อมรับคำวิจารณ์มาปรับปรุงตนเอง แลกเปลี่ยนเรียนรู้กับเพื่อนครูรุ่นพี่ และย้ำเตือนตัวเองเสมอว่าเรามาอยู่ตรงนี้เพื่อสร้างอนาคตให้เด็ก ๆ ครับ/ค่ะ",
+                pitfalls: "หลีกเลี่ยงการบ่นหรือตำหนิระบบงานราชการ ให้มองอุปสรรคเป็นโอกาสในการเติบโต"
+            },
+            {
+                id: 104,
+                category: 'ideology',
+                interviewer: 1,
+                question: "คุณมองภาพตัวเองในอีก 5 ปีข้างหน้าในเส้นทางวิชาชีพครูไว้อย่างไรครับ?",
+                criteria: "ประเมินการวางแผนพัฒนาตนเองอย่างเป็นระบบ (Career Path) และความตั้งใจทำงานระยะยาวในสถานศึกษา",
+                keywords: ["วิทยฐานะ", "นวัตกรรม", "ผู้เรียนเป็นสำคัญ", "เติบโตไปพร้อมโรงเรียน"],
+                structure: "1. ระยะ 1-2 ปีแรก (เรียนรู้ระบบงาน ปรับตัว พัฒนาการสอนให้เข้มแข็ง) 2. ระยะ 3-5 ปี (สร้างนวัตกรรมการสอนในวิชาเอก ยกระดับผลสัมฤทธิ์ผู้เรียน และพัฒนาวิทยฐานะตามเกณฑ์ ว PA)",
+                sampleAnswer: "ในอีก 5 ปีข้างหน้า ดิฉัน/กระผม ตั้งเป้าหมายที่จะเติบโตเป็นครูมืออาชีพที่สร้างคุณค่าให้โรงเรียนอย่างยั่งยืนครับ/ค่ะ โดยใน 2 ปีแรกจะทุ่มเทเรียนรู้ระบบงาน พัฒนาการสอนวิชาเอก{MAJOR} ให้เข้มแข็ง จากนั้นจะต่อยอดสร้างนวัตกรรมการเรียนรู้ที่แก้ปัญหาผู้เรียนได้จริง เพื่อยกระดับผลสัมฤทธิ์ของนักเรียนและขอมีวิทยฐานะครูชำนาญการตามเกณฑ์ ว PA อย่างภาคภูมิใจครับ/ค่ะ",
+                pitfalls: "อย่าตอบว่า 'อีก 2 ปีจะรีบเขียนย้ายกลับบ้าน' เพราะกรรมการต้องการคนที่พร้อมทุ่มเทให้โรงเรียนอย่างต่อเนื่อง"
+            },
+            {
+                id: 105,
+                category: 'ideology',
+                interviewer: 1,
+                isWitDrill: true,
+                question: "คุณมีเวลาเพียง 30 วินาที ลองพูดโน้มน้าวใจคณะกรรมการทั้ง 3 ท่านให้มั่นใจว่า 'ถ้าเลือกคุณ คุณจะทุ่มเทพัฒนาโรงเรียนของเราอย่างเต็มที่และไม่ทิ้งเด็กไปกลางคันแน่นอน' เชิญครับ!",
+                criteria: "ประเมินความจริงใจ ความหนักแน่นของน้ำเสียง และความผูกพันที่พร้อมจะทุ่มเทให้กับสถานศึกษา",
+                keywords: ["ปักหลัก", "เติบโตไปพร้อมโรงเรียน", "ความผูกพัน", "คำมั่นสัญญา"],
+                structure: "พูดสั้น กระชับ หนักแน่น 30 วินาที แสดงความตั้งใจที่จะสร้างผลงานให้เป็นรูปธรรมและเติบโตเคียงคู่กับโรงเรียน",
+                sampleAnswer: "เรียนท่านคณะกรรมการครับ/ค่ะ ดิฉัน/กระผม {NAME} ตั้งใจเลือกสนามสอบแห่งนี้ด้วยความศรัทธาและพร้อมที่จะปักหลักสร้างรากฐานทางการศึกษาที่นี่อย่างแท้จริง เพราะการพัฒนาคุณภาพผู้เรียนให้เห็นผลยั่งยืนต้องใช้เวลาและความต่อเนื่อง ดิฉัน/กระผม ขอให้คำมั่นว่าจะอยู่ร่วมทุกข์ร่วมสุข พัฒนาลูกศิษย์และเติบโตเคียงข้างโรงเรียนแห่งนี้อย่างสุดความสามารถครับ/ค่ะ",
+                pitfalls: "อย่าพูดอ้อมค้อมหรือแบ่งรับแบ่งสู้ เช่น 'ก็ต้องดูอนาคตก่อนครับ' ให้ตอบอย่างหนักแน่นและจริงใจ"
+            },
+
+            // --- Category 2: Modern Pedagogy, Active Learning & AI (5 Questions) ---
+            {
+                id: 201,
+                category: 'pedagogy',
+                interviewer: 2,
+                question: "ในยุคที่นักเรียนสามารถค้นหาความรู้ได้จากอินเทอร์เน็ตและ AI อย่าง ChatGPT ได้รวดเร็วกว่าครู คุณจะออกแบบการจัดการเรียนรู้วิชาเอก{MAJOR} อย่างไรให้เด็กยังอยากมาเรียนในห้องเรียนของคุณครับ?",
+                criteria: "ประเมินความเข้าใจบทบาทครูยุคใหม่ (Facilitator) การออกแบบ Active Learning และการบูรณาการเทคโนโลยี",
+                keywords: ["Active Learning", "กระบวนการคิดวิเคราะห์", "Facilitator", "ลงมือปฏิบัติ"],
+                structure: "1. ยอมรับบทบาทใหม่ของครูจากผู้ป้อนความรู้เป็นผู้อำนวยความสะดวก (Facilitator) 2. ออกแบบกิจกรรม Active Learning ให้เด็กได้ลงมือทำและคิดวิเคราะห์ 3. สอนให้เด็กใช้ AI อย่างมีวิจารณญาณ",
+                sampleAnswer: "เมื่อ AI ให้คำตอบได้เร็วกว่าครู บทบาทของดิฉัน/กระผม ในวิชาเอก{MAJOR} จะเปลี่ยนจากการบรรยายหน้าชั้น มาเป็น 'ผู้อำนวยความสะดวกในการเรียนรู้ (Facilitator)' ครับ/ค่ะ โดยออกแบบกิจกรรมแบบ Active Learning เช่น การเรียนรู้โดยใช้โครงงานหรือปัญหาเป็นฐาน ให้เด็กได้ลงมือปฏิบัติจริง ฝึกตั้งคำถาม คิดวิเคราะห์ และใช้ AI เป็นเครื่องมือสืบค้นและตรวจสอบความถูกต้องร่วมกับเพื่อน ซึ่งสิ่งเหล่านี้ AI ไม่สามารถทดแทนปฏิสัมพันธ์ในห้องเรียนได้ครับ/ค่ะ",
+                pitfalls: "อย่าตอบในเชิงต่อต้านเทคโนโลยี หรือห้ามเด็กใช้อินเทอร์เน็ตโดยเด็ดขาด"
+            },
+            {
+                id: 202,
+                category: 'pedagogy',
+                interviewer: 2,
+                question: "คำว่า 'Active Learning' ที่พูดถึงกันมากในปัจจุบัน ในทางปฏิบัติจริงในวิชาเอก{MAJOR} ของคุณ คุณมีเทคนิคหรือกิจกรรมอะไรที่จะทำให้เด็กได้ Active ทั้งร่างกายและสมองครับ?",
+                criteria: "ประเมินความสามารถในการแปลงทฤษฎีสู่การปฏิบัติจริงในชั้นเรียน (Practical Implementation)",
+                keywords: ["ลงมือปฏิบัติ", "กระบวนการกลุ่ม", "คิดขั้นสูง", "สะท้อนคิด"],
+                structure: "1. อธิบายหัวใจของ Active Learning (Active ทั้งกายและสมอง) 2. ยกตัวอย่างกิจกรรมในวิชาเอกของตน 1-2 กิจกรรมที่เป็นรูปธรรม 3. อธิบายขั้นตอนสรุปองค์ความรู้ (Reflection)",
+                sampleAnswer: "Active Learning ที่แท้จริงต้องทำให้เด็กตื่นตัวทั้งการลงมือทำและกระบวนการคิดครับ/ค่ะ ในวิชาเอก{MAJOR} ดิฉัน/กระผม จะใช้เทคนิค Gamification ผสานกับกระบวนการกลุ่ม เช่น แบ่งฐานการเรียนรู้ให้ผู้เรียนร่วมกันระดมสมองแก้โจทย์สถานการณ์จริงในชีวิตประจำวัน จากนั้นให้นำเสนอแลกเปลี่ยนเรียนรู้ และจบคาบด้วยการเขียนสะท้อนคิด (Reflection) ว่าได้เรียนรู้อะไรและนำไปใช้ได้อย่างไรครับ/ค่ะ",
+                pitfalls: "ระวังอย่าเข้าใจผิดว่า Active Learning คือการให้เด็กเล่นเกมสนุก ๆ อย่างเดียวโดยไม่มีการสรุปองค์ความรู้"
+            },
+            {
+                id: 203,
+                category: 'pedagogy',
+                interviewer: 2,
+                question: "หากนักเรียนในห้องเรียนของคุณมีพื้นฐานความรู้แตกต่างกันมาก บางคนเก่งมาก บางคนยังอ่านไม่คล่องหรือตามเพื่อนไม่ทัน คุณจะจัดการเรียนการสอนและวัดประเมินผลอย่างไร?",
+                criteria: "ประเมินความเข้าใจเรื่องการสอนแบบแตกต่าง (Differentiated Instruction) และการวัดผลตามสภาพจริง",
+                keywords: ["ความแตกต่างระหว่างบุคคล", "เพื่อนช่วยเพื่อน", "ซ่อมเสริม", "วัดผลตามสภาพจริง"],
+                structure: "1. วิเคราะห์ผู้เรียนรายบุคคลก่อนสอน (Diagnostic) 2. จัดกิจกรรมยืดหยุ่นตามระดับความสามารถ และใช้ระบบเพื่อนช่วยเพื่อน 3. วัดและประเมินผลตามพัฒนาการของแต่ละบุคคล",
+                sampleAnswer: "เริ่มแรกจะวิเคราะห์ผู้เรียนรายบุคคลเพื่อจัดกลุ่มตามพื้นฐานครับ/ค่ะ ในระหว่างสอนจะออกแบบใบงานและกิจกรรมที่มีระดับความท้าทายแตกต่างกัน (Differentiated Instruction) โดยกลุ่มที่เก่งจะได้รับโจทย์ต่อยอดและทำหน้าที่เป็นพี่เลี้ยงช่วยเพื่อน ส่วนกลุ่มที่ยังตามไม่ทัน ครูจะเข้าไปดูแลอย่างใกล้ชิดและจัดคลินิกซ่อมเสริมนอกเวลา พร้อมประเมินผลจากพัฒนาการรายบุคคลตามสภาพจริงครับ/ค่ะ",
+                pitfalls: "อย่าสอนแบบเหมาโหล (One Size Fits All) หรือปล่อยทิ้งเด็กกลุ่มอ่อนไว้ข้างหลัง"
+            },
+            {
+                id: 204,
+                category: 'pedagogy',
+                interviewer: 2,
+                isWitDrill: true,
+                question: "สมมติคุณกำลังสอนอยู่หน้าชั้นเรียน แล้วเกิดไฟดับ อินเทอร์เน็ตล่ม สไลด์และสื่อดิจิทัลที่เตรียมมาทั้งหมดเปิดไม่ได้เลย คุณจะแก้สถานการณ์เฉพาะหน้าในวินาทีนั้นอย่างไร?",
+                criteria: "ประเมินทักษะการเอาตัวรอดของครูมืออาชีพ ความยืดหยุ่นในการจัดการเรียนรู้โดยไม่พึ่งพาเทคโนโลยีเพียงอย่างเดียว",
+                keywords: ["ตั้งสติ", "เปลี่ยนรูปแบบกิจกรรม", "สิ่งรอบตัว", "ผู้เรียนเป็นศูนย์กลาง"],
+                structure: "1. ตั้งสติและสร้างบรรยากาศผ่อนคลายไม่ให้เด็กวุ่นวาย 2. ปรับเปลี่ยนแผนการสอนทันที (Plan B) ใช้สื่อธรรมชาติรอบตัว กระดาน เกมถาม-ตอบ หรือกิจกรรมกลุ่มระดมสมอง 3. สรุปองค์ความรู้ให้ครบตามจุดประสงค์",
+                sampleAnswer: "ครูมืออาชีพต้องมีแผนสำรองเสมอครับ/ค่ะ หากไฟดับและสื่อดิจิทัลใช้งานไม่ได้ ดิฉัน/กระผม จะตั้งสติและเปลี่ยนวิกฤตให้เป็นโอกาสในการจัดกิจกรรม Unplugged Active Learning ทันที เช่น ใช้การตั้งคำถามกระตุ้นคิด แบ่งกลุ่มระดมสมองบนกระดาษ หรือใช้สิ่งแวดล้อมรอบตัวในห้องเรียนเป็นสื่อการสอน เพื่อให้การเรียนรู้ของเด็กดำเนินต่อไปได้อย่างสนุกสนานและบรรลุจุดประสงค์ครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'ปล่อยเด็กนั่งเล่นรอไฟมา' หรือ 'สั่งให้เด็กคัดหนังสือรอเวลาหมดคาบ'"
+            },
+            {
+                id: 205,
+                category: 'pedagogy',
+                interviewer: 2,
+                isWitDrill: true,
+                question: "ผู้ปกครองบางคนบ่นว่า 'สมัยนี้ครูมัวแต่จัดกิจกรรมเล่นเกม Active Learning จนเด็กไม่มีความรู้ไปสอบแข่งขัน' คุณจะอธิบายสร้างความเข้าใจกับผู้ปกครองอย่างไร?",
+                criteria: "ประเมินความเข้าใจแก่นแท้ของ Active Learning และทักษะการสื่อสารทำความเข้าใจกับผู้ปกครอง",
+                keywords: ["เข้าใจลึกซึ้ง", "ความจำระยะยาว", "ทักษะการคิด", "ผลสัมฤทธิ์"],
+                structure: "1. รับฟังความกังวลของผู้ปกครองด้วยความเข้าใจ 2. อธิบายความแตกต่างระหว่าง 'การเล่นฆ่าเวลา' กับ 'การเรียนรู้ผ่านการลงมือทำ' ที่ช่วยให้เด็กเข้าใจแก่นความรู้และจำได้แม่นยำกว่าการท่องจำ 3. นำผลงานและพัฒนาการของลูกให้ผู้ปกครองเห็น",
+                sampleAnswer: "ดิฉัน/กระผม เข้าใจความห่วงใยของผู้ปกครองเป็นอย่างดีครับ/ค่ะ จึงจะชี้แจงด้วยความนอบน้อมว่า กิจกรรม Active Learning ไม่ใช่การเล่นฆ่าเวลา แต่เป็นการออกแบบให้เด็กได้คิดวิเคราะห์และลงมือแก้โจทย์ด้วยตนเอง ซึ่งงานวิจัยยืนยันว่าช่วยให้สมองจดจำและเข้าใจเนื้อหาได้ลึกซึ้งกว่าการนั่งฟังบรรยายเพียงอย่างเดียว ทำให้เด็กทำข้อสอบวิเคราะห์ได้ดีขึ้น พร้อมนำแฟ้มผลงานของน้องมาให้ผู้ปกครองร่วมชื่นชมครับ/ค่ะ",
+                pitfalls: "อย่าเถียงผู้ปกครองว่า 'ผู้ปกครองไม่เข้าใจหลักสูตรสมัยใหม่' แต่ให้ใช้ข้อมูลและพัฒนาการของเด็กเป็นตัวอธิบาย"
+            },
+
+            // --- Category 3: Student Psychology & Classroom Management (5 Questions) ---
+            {
+                id: 301,
+                category: 'psychology',
+                interviewer: 2,
+                question: "หากในห้องเรียนของคุณมีนักเรียนหลังห้องที่ไม่สนใจเรียน ชอบคุยเสียงดังหรือแอบเล่นโทรศัพท์มือถือรบกวนเพื่อน คุณมีวิธีการจัดการชั้นเรียนเชิงบวกอย่างไรโดยไม่ใช้อารมณ์?",
+                criteria: "ประเมินทักษะการบริหารจัดการชั้นเรียน (Classroom Management) และจิตวิทยาเชิงบวก",
+                keywords: ["ข้อตกลงร่วมกัน", "เสริมแรงทางบวก", "ไม่ประจาน", "พูดคุยส่วนตัว"],
+                structure: "1. ใช้เทคนิคดึงความสนใจโดยไม่ขัดจังหวะการสอน (เดินเข้าไปใกล้ สบตา ตั้งคำถาม) 2. สร้างข้อตกลงร่วมกันในชั้นเรียน 3. เรียกพูดคุยส่วนตัวหลังเลิกเรียนเพื่อหาสาเหตุที่แท้จริง",
+                sampleAnswer: "อันดับแรกจะควบคุมอารมณ์และไม่ดุด่าประจานเด็กหน้าชั้นเรียนครับ/ค่ะ โดยจะใช้เทคนิคเดินเข้าไปใกล้ ๆ สบตา หรือเรียกชื่อให้มีส่วนร่วมในการตอบคำถามเพื่อดึงความสนใจกลับมา จากนั้นหลังเลิกเรียนจะเรียกมาพูดคุยสอบถามสาเหตุอย่างเป็นกันเองว่าเบื่อตรงไหนหรือมีปัญหาอะไรหรือไม่ พร้อมทั้งสร้างข้อตกลงร่วมกันในชั้นเรียนและให้คำชมเชยเมื่อเด็กมีพฤติกรรมที่ดีขึ้นครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'ยึดโทรศัพท์ทันทีแล้วด่าประจานหน้าห้อง' หรือ 'ไล่ออกจากห้องเรียน'"
+            },
+            {
+                id: 302,
+                category: 'psychology',
+                interviewer: 3,
+                question: "ถ้าคุณพบว่ามีนักเรียนในที่ปรึกษาของคุณมีอาการซึมเศร้า เก็บตัว หรือมีร่องรอยการถูกทำร้ายร่างกายมาจากที่บ้าน คุณจะดำเนินการช่วยเหลือตามระบบดูแลช่วยเหลือนักเรียนอย่างไร?",
+                criteria: "ประเมินความเข้าใจใน 'ระบบดูแลช่วยเหลือนักเรียน 5 ขั้นตอน' และความละเอียดอ่อนในการคุ้มครองเด็ก",
+                keywords: ["ระบบดูแลช่วยเหลือนักเรียน", "คัดกรอง", "เยี่ยมบ้าน", "ส่งต่อผู้เชี่ยวชาญ"],
+                structure: "1. รับฟังด้วยความเข้าใจและสร้างพื้นที่ปลอดภัย 2. รวบรวมข้อมูลและเยี่ยมบ้านผู้ปกครอง 3. รายงานผู้บริหารและประสานครูแนะแนว/นักจิตวิทยา/หน่วยงานคุ้มครองเด็กเพื่อส่งต่ออย่างถูกวิธี",
+                sampleAnswer: "จะใช้กระบวนการของระบบดูแลช่วยเหลือนักเรียนทันทีครับ/ค่ะ เริ่มจากการเปิดใจรับฟังและสร้างความไว้วางใจให้นักเรียนรู้สึกปลอดภัย จากนั้นเก็บข้อมูลเชิงลึกและประสานการเยี่ยมบ้านร่วมกับครูแนะแนว หากพบว่าเกิดจากการถูกทำร้ายร่างกายหรือมีภาวะซึมเศร้าเสี่ยงอันตราย จะรีบรายงานผู้อำนวยการโรงเรียนเพื่อประสานผู้ปกครอง นักจิตวิทยา หรือหน่วยงานพม. ในพื้นที่เพื่อคุ้มครองสวัสดิภาพเด็กอย่างเร่งด่วนครับ/ค่ะ",
+                pitfalls: "ห้ามเพิกเฉยหรือนำความลับของนักเรียนไปเล่าให้ผู้อื่นฟังอย่างไม่ระมัดระวัง"
+            },
+            {
+                id: 303,
+                category: 'psychology',
+                interviewer: 1,
+                question: "ปัญหาการกลั่นแกล้งกันในโรงเรียน (Bullying) และการบูลลี่บนโลกออนไลน์กำลังรุนแรงขึ้น คุณจะมีแนวทางป้องกันและแก้ไขปัญหาในห้องเรียนของคุณอย่างไร?",
+                criteria: "ประเมินความตระหนักรู้เรื่องความปลอดภัยในสถานศึกษาและการสร้างความเห็นอกเห็นใจ (Empathy)",
+                keywords: ["Empathy", "พื้นที่ปลอดภัย", "ปรับทัศนคติ", "ร่วมมือกับผู้ปกครอง"],
+                structure: "1. ปลูกฝังความเห็นอกเห็นใจ (Empathy) และการเคารพความแตกต่าง 2. หากเกิดเหตุ ต้องหยุดพฤติกรรมทันที ดูแลเยียวยาผู้ถูกกระทำ และปรับพฤติกรรมผู้กระทำโดยไม่ตีตรา 3. ประสานผู้ปกครองทั้งสองฝ่าย",
+                sampleAnswer: "การป้องกันที่ดีที่สุดคือการสร้างห้องเรียนให้เป็น 'พื้นที่ปลอดภัย' และจัดกิจกรรมโฮมรูมปลูกฝังความเห็นอกเห็นใจ (Empathy) ให้เด็กเคารพความแตกต่างของเพื่อนครับ/ค่ะ แต่หากเกิดการบูลลี่ขึ้น จะเข้าไประงับเหตุทันที แยกพูดคุยเพื่อดูแลสภาพจิตใจของผู้ถูกกระทำ และปรับทัศนคติผู้กระทำโดยไม่ตีตราว่าเป็นเด็กไม่ดี พร้อมเชิญผู้ปกครองทั้งสองฝ่ายมาร่วมมือกันแก้ไขอย่างสร้างสรรค์ครับ/ค่ะ",
+                pitfalls: "ห้ามมองว่าเป็นแค่ 'เรื่องเด็กเล่นกันหยอกกัน' แล้วปล่อยผ่าน"
+            },
+            {
+                id: 304,
+                category: 'psychology',
+                interviewer: 2,
+                question: "หากมีนักเรียนแอบชอบคุณครูหรือแสดงออกเชิงชู้สาวกับคุณในฐานะครูบรรจุใหม่ คุณจะวางตัวและจัดการความรู้สึกของนักเรียนอย่างไรให้เหมาะสม?",
+                criteria: "ประเมินวุฒิภาวะทางอารมณ์ ขอบเขตความสัมพันธ์ระหว่างครูกับศิษย์ และจรรยาบรรณวิชาชีพ",
+                keywords: ["ขอบเขตที่ชัดเจน", "เมตตาแบบครู", "ไม่ทำร้ายความรู้สึก", "จรรยาบรรณ"],
+                structure: "1. รักษาระยะห่างและวางตัวเป็นแบบอย่างที่เหมาะสมตามจรรยาบรรณ 2. ไม่ฉวยโอกาสและไม่แสดงท่าทีรังเกียจหรือล้อเลียนให้อับอาย 3. สื่อสารให้กำลังใจในฐานะครูกับศิษย์เพื่อให้เด็กโฟกัสที่อนาคตและการเรียน",
+                sampleAnswer: "เด็กวัยเรียนอาจเกิดความชื่นชมและสับสนทางความรู้สึกได้ครับ/ค่ะ ดิฉัน/กระผม จะวางตัวในขอบเขตของความเป็นครูอย่างชัดเจน ไม่แสดงท่าทีให้ความหวังและไม่นำเรื่องนี้ไปล้อเลียนให้เด็กอับอาย แต่จะพูดคุยด้วยความเมตตาในฐานะครูกับศิษย์ ชื่นชมในความตั้งใจดีและชี้แนะให้เด็กนำความรู้สึกดี ๆ นี้ไปเป็นแรงผลักดันในการตั้งใจเรียนเพื่ออนาคตของตนเองครับ/ค่ะ",
+                pitfalls: "ห้ามตอบแบบติดตลก หรือเปิดช่องให้ความสัมพันธ์เกินเลยกว่าคำว่าครูกับศิษย์โดยเด็ดขาด"
+            },
+            {
+                id: 305,
+                category: 'psychology',
+                interviewer: 3,
+                question: "เด็กนักเรียนสมัยนี้ติดเกมและติดโซเชียลมีเดียอย่างหนักจนไม่ทำการบ้านและมาโรงเรียนสาย คุณมีวิธีดึงเด็กกลุ่มนี้ให้กลับมาสนใจการเรียนได้อย่างไร?",
+                criteria: "ประเมินความเข้าใจธรรมชาติของเด็กยุคดิจิทัลและการปรับเปลี่ยนพฤติกรรมเชิงสร้างสรรค์",
+                keywords: ["เข้าใจธรรมชาติเด็ก", "Gamification", "ตั้งเป้าหมายร่วมกัน", "ผู้ปกครอง"],
+                structure: "1. ไม่ตัดสินว่าเกมเป็นสิ่งเลวร้ายทั้งหมด แต่ทำความเข้าใจสิ่งที่เด็กชอบ 2. นำรูปแบบเกม (Gamification) มาใช้ในห้องเรียนให้เด็กได้แสดงศักยภาพ 3. ร่วมมือกับผู้ปกครองในการกำหนดกติกาการใช้เวลาที่บ้าน",
+                sampleAnswer: "เด็กที่ติดเกมมักต้องการความสำเร็จและการยอมรับในโลกเสมือนครับ/ค่ะ ดิฉัน/กระผม จึงจะไม่ต่อต้านเกมตรง ๆ แต่จะนำแนวคิด Gamification มาออกแบบการสอนในห้องเรียน เช่น การสะสมแต้มความดี ภารกิจพิชิตความรู้ เพื่อให้เด็กได้สัมผัสความภูมิใจในโลกความจริง พร้อมพูดคุยกับนักเรียนและผู้ปกครองเพื่อช่วยกันจัดตารางแบ่งเวลาเล่นและเวลาเรียนอย่างสมดุลครับ/ค่ะ",
+                pitfalls: "หลีกเลี่ยงการดุด่าว่าเด็กติดเกมเป็นเด็กไม่มีอนาคต แต่ให้หาจุดเด่นของเด็กมาต่อยอด"
+            },
+
+            // --- Category 4: Small Schools, Workload & Community (5 Questions) ---
+            {
+                id: 401,
+                category: 'school_community',
+                interviewer: 3,
+                question: "โรงเรียนของเราเป็นโรงเรียนขนาดเล็ก ขาดแคลนบุคลากร ถ้าคุณสอบบรรจุได้ คุณอาจจะต้องสอนควบชั้นหรือสอนวิชาที่ไม่ตรงกับวิชาเอก{MAJOR} ของคุณ คุณมีทัศนคติและวิธีเตรียมตัวอย่างไรครับ?",
+                criteria: "ประเมินความพร้อมในการปรับตัว จิตสาธารณะ และความรับผิดชอบต่อหน้าที่ในบริบทโรงเรียนขนาดเล็ก",
+                keywords: ["ยินดีและพร้อมเรียนรู้", "ศึกษาหลักสูตร", "DLTV", "ประโยชน์ของผู้เรียน"],
+                structure: "1. แสดงทัศนคติเชิงบวกและยินดีปฏิบัติหน้าที่เพื่อประโยชน์ของเด็ก 2. วางแผนศึกษาหลักสูตรและคู่มือครูในวิชานั้นล่วงหน้า 3. ใช้สื่อเทคโนโลยีเช่น DLTV และปรึกษาครูผู้เชี่ยวชาญ",
+                sampleAnswer: "ดิฉัน/กระผม ยินดีและพร้อมปฏิบัติหน้าที่อย่างเต็มความสามารถครับ/ค่ะ เพราะเข้าใจบริบทของโรงเรียนขนาดเล็กที่ทุกท่านต้องช่วยกันเพื่อไม่ให้เด็กเสียโอกาสทางการเรียนรู้ หากได้รับมอบหมายให้สอนวิชาอื่นนอกเหนือจากวิชาเอก{MAJOR} จะรีบศึกษาตัวชี้วัดและคู่มือครู ใช้สื่อการสอนทางไกล DLTV และแหล่งเรียนรู้ดิจิทัลเข้ามาช่วยเสริม รวมถึงขอคำแนะนำจากครูผู้เชี่ยวชาญในเครือข่ายเพื่อให้การสอนมีคุณภาพที่สุดครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'ทำไม่ได้ครับ เพราะผมจบเอกนี้มา ต้องสอนตรงเอกเท่านั้น'"
+            },
+            {
+                id: 402,
+                category: 'school_community',
+                interviewer: 1,
+                question: "นอกจากงานสอนแล้ว ครูผู้ช่วยมักจะได้รับมอบหมายงานพิเศษ เช่น งานพัสดุ งานการเงิน หรืองานธุรการ ซึ่งหลายคนมองว่าเป็นภาระ คุณมีความคิดเห็นและวิธีบริหารจัดการเวลากับงานเหล่านี้อย่างไร?",
+                criteria: "ประเมินทัศนคติต่องานสนับสนุนโรงเรียน การบริหารจัดการเวลา และความซื่อสัตย์รอบคอบ",
+                keywords: ["งานสนับสนุนการเรียนรู้", "บริหารเวลา", "เรียนรู้งานระบบ", "ซื่อสัตย์รอบคอบ"],
+                structure: "1. มองงานพิเศษเป็นฟันเฟืองสำคัญที่ขับเคลื่อนโรงเรียนให้เด็กได้เรียนอย่างสะดวก 2. วางแผนจัดลำดับความสำคัญ (Priority) ไม่ให้กระทบเวลาสอน 3. ศึกษาระเบียบและขอคำแนะนำจากครูพี่เลี้ยง",
+                sampleAnswer: "ดิฉัน/กระผม มองว่างานสนับสนุนในโรงเรียนล้วนมีเป้าหมายเดียวกันคือทำให้การจัดการเรียนการสอนของเด็กดำเนินไปได้อย่างราบรื่นครับ/ค่ะ ในด้านการบริหารเวลา จะยึดตารางสอนและการเตรียมการสอนเป็นลำดับแรก ส่วนงานธุรการหรือพัสดุจะจัดสรรเวลาช่วงว่างและวางแผนทำอย่างเป็นระบบ โดยศึกษาระเบียบราชการให้ถูกต้องและขอคำชี้แนะจากครูรุ่นพี่ เพื่อให้งานสำเร็จเรียบร้อยและโปร่งใสครับ/ค่ะ",
+                pitfalls: "ห้ามบ่นว่างานเอกสารไร้สาระ หรือแสดงท่าทีไม่อยากทำงานอื่นนอกจากสอน"
+            },
+            {
+                id: 403,
+                category: 'school_community',
+                interviewer: 3,
+                question: "ในฐานะตัวแทนชุมชนนะครับ โรงเรียนกับชุมชนเปรียบเสมือนบ้านพี่เมืองน้อง ถ้าคุณมาเป็นครูที่นี่ คุณจะมีวิธีสร้างความสัมพันธ์และดึงชุมชนเข้ามามีส่วนร่วมพัฒนาโรงเรียนอย่างไร?",
+                criteria: "ประเมินทักษะมนุษยสัมพันธ์ การปรับตัวเข้ากับบริบทท้องถิ่น และการสร้างเครือข่าย 'บวร'",
+                keywords: ["นอบน้อม", "ลงพื้นที่เยี่ยมบ้าน", "ภูมิปัญญาท้องถิ่น", "บวร"],
+                structure: "1. เริ่มจากความนอบน้อม เปิดใจเรียนรู้วัฒนธรรมท้องถิ่น 2. ลงพื้นที่เยี่ยมบ้านผู้ปกครองและร่วมกิจกรรมประเพณีของชุมชน 3. เชิญปราชญ์ชาวบ้าน/ภูมิปัญญาท้องถิ่นมาถ่ายทอดความรู้ให้นักเรียน",
+                sampleAnswer: "อันดับแรกดิฉัน/กระผม จะเข้าไปในชุมชนด้วยความนอบน้อม เปิดใจเรียนรู้วิถีชีวิตและวัฒนธรรมของท้องถิ่นครับ/ค่ะ โดยจะลงพื้นที่เยี่ยมบ้านนักเรียนอย่างสม่ำเสมอ เข้าร่วมกิจกรรมประเพณีของวัดและชุมชนตามหลัก 'บวร' (บ้าน วัด โรงเรียน) และเปิดโอกาสเชิญปราชญ์ชาวบ้านหรือผู้ปกครองที่มีความเชี่ยวชาญเข้ามาเป็นวิทยากรให้ความรู้แก่นักเรียน เพื่อให้ชุมชนรู้สึกเป็นเจ้าของและภูมิใจในโรงเรียนร่วมกันครับ/ค่ะ",
+                pitfalls: "อย่ามองว่าชาวบ้านหรือผู้ปกครองไม่มีความรู้ ให้ยกย่องภูมิปัญญาท้องถิ่น"
+            },
+            {
+                id: 404,
+                category: 'school_community',
+                interviewer: 3,
+                question: "หากโรงเรียนขาดแคลนงบประมาณในการจัดซื้อสื่อการสอนและอุปกรณ์กีฬา คุณจะแก้ปัญหาอย่างไรให้เด็กยังได้เรียนรู้อย่างมีคุณภาพ?",
+                criteria: "ประเมินความคิดสร้างสรรค์ การพึ่งพาตนเอง และการระดมทรัพยากรอย่างเหมาะสม",
+                keywords: ["สื่อทำมือ", "วัสดุในท้องถิ่น", "ปรัชญาของเศรษฐกิจพอเพียง", "เครือข่ายศิษย์เก่า"],
+                structure: "1. น้อมนำหลักปรัชญาของเศรษฐกิจพอเพียงมาประยุกต์ใช้ 2. ประดิษฐ์สื่อการสอนจากวัสดุเหลือใช้หรือวัสดุธรรมชาติในท้องถิ่น 3. ประสานความร่วมมือกับคณะกรรมการสถานศึกษาและศิษย์เก่า",
+                sampleAnswer: "ความขาดแคลนงบประมาณไม่ใช่อุปสรรคของการเรียนรู้ครับ/ค่ะ ดิฉัน/กระผม จะน้อมนำหลักปรัชญาของเศรษฐกิจพอเพียงมาใช้ โดยชวนนักเรียนประดิษฐ์สื่อการสอนและอุปกรณ์การเรียนรู้จากวัสดุธรรมชาติและวัสดุเหลือใช้ในท้องถิ่น ซึ่งนอกจากจะประหยัดแล้ว เด็กยังได้ฝึกความคิดสร้างสรรค์ด้วย และในส่วนที่จำเป็นจริง ๆ จะนำเรียนผู้บริหารเพื่อประสานความร่วมมือกับคณะกรรมการสถานศึกษาและศิษย์เก่าในการสนับสนุนต่อไปครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'ใช้เงินเดือนตัวเองซื้อให้เด็กทั้งหมด' เพราะไม่ยั่งยืนในระยะยาว"
+            },
+            {
+                id: 405,
+                category: 'school_community',
+                interviewer: 1,
+                isWitDrill: true,
+                question: "หากคุณได้บรรจุที่โรงเรียนนี้ แล้วพบว่าเพื่อนครูในกลุ่มสาระเดียวกันจับกลุ่มนินทาผู้บริหารและไม่ค่อยให้ความร่วมมือในการทำงาน คุณจะวางตัวอย่างไร?",
+                criteria: "ประเมินวุฒิภาวะทางสังคม การวางตัวเป็นกลาง การสร้างความสามัคคีในองค์กร และทัศนคติเชิงบวก",
+                keywords: ["วางตัวเป็นกลาง", "รับฟังอย่างมีสติ", "สร้างบรรยากาศเชิงบวก", "หน้าที่"],
+                structure: "1. วางตัวเป็นกลาง ไม่เข้าร่วมวงนินทาและไม่ตัดสินใคร 2. ปฏิบัติหน้าที่ของตนเองให้ดีที่สุดด้วยความจริงใจและมีน้ำใจ 3. สื่อสารเรื่องงานอย่างสร้างสรรค์เพื่อประโยชน์ของนักเรียนเป็นหลัก",
+                sampleAnswer: "ดิฉัน/กระผม จะยึดหลักการวางตัวเป็นกลางและมีสติครับ/ค่ะ รับฟังด้วยความสุภาพแต่ไม่ร่วมวิพากษ์วิจารณ์หรือขยายความขัดแย้งต่อ จากนั้นจะโฟกัสที่หน้าที่และความรับผิดชอบของตนเอง ปฏิบัติต่อเพื่อนร่วมงานทุกคนด้วยความเคารพ มีน้ำใจช่วยเหลือเกื้อกูลกันในเรื่องงาน และยึดประโยชน์ของนักเรียนเป็นจุดร่วมในการประสานความร่วมมือครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'จะเอาเรื่องไปฟ้อง ผอ. ทันที' หรือ 'ต่างคนต่างอยู่ไม่สุงสิงกับใคร'"
+            },
+
+            // --- Category 5: Ethics, Discipline & Education Laws (5 Questions) ---
+            {
+                id: 501,
+                category: 'ethics_law',
+                interviewer: 1,
+                question: "ตามพระราชบัญญัติการศึกษาแห่งชาติ มาตรา 22 ยึดหลักการสำคัญอย่างไรในการจัดการศึกษา และคุณจะนำหลักการนี้ไปใช้ในห้องเรียนของคุณอย่างไร?",
+                criteria: "ประเมินความรู้พื้นฐานทางกฎหมายการศึกษาและความเข้าใจในปรัชญาผู้เรียนเป็นสำคัญ",
+                keywords: ["ผู้เรียนทุกคนมีความสามารถเรียนรู้และพัฒนาตนเองได้", "ผู้เรียนมีความสำคัญที่สุด", "ตามธรรมชาติและเต็มศักยภาพ"],
+                structure: "1. ระบุหลักการมาตรา 22 ได้ถูกต้อง 2. อธิบายความหมายว่าเด็กทุกคนเก่งในแบบของตัวเอง 3. ยกตัวอย่างการส่งเสริมผู้เรียนตามความถนัดและศักยภาพ",
+                sampleAnswer: "มาตรา 22 แห่ง พ.ร.บ.การศึกษาแห่งชาติ ยึดหลักว่า 'ผู้เรียนทุกคนมีความสามารถเรียนรู้และพัฒนาตนเองได้ และถือว่าผู้เรียนมีความสำคัญที่สุด' ครับ/ค่ะ ดิฉัน/กระผม จะนำหลักการนี้มาใช้โดยเชื่อมั่นในศักยภาพของเด็กทุกคน ไม่เปรียบเทียบเด็ก แต่จะค้นหาความถนัดที่แตกต่างกัน และเปิดโอกาสให้เด็กได้เรียนรู้และแสดงออกอย่างเต็มศักยภาพตามธรรมชาติของแต่ละบุคคลครับ/ค่ะ",
+                pitfalls: "ระวังอย่าจำสับสนกับมาตราอื่น และควรทบทวนถ้อยคำสำคัญของมาตรา 22 ให้แม่นยำ"
+            },
+            {
+                id: 502,
+                category: 'ethics_law',
+                interviewer: 1,
+                question: "จรรยาบรรณของวิชาชีพครูมีทั้งหมดกี่ด้าน อะไรบ้าง และคุณคิดว่าจรรยาบรรณข้อใดสำคัญที่สุดสำหรับครูยุคปัจจุบันครับ?",
+                criteria: "ประเมินความรู้เรื่องมาตรฐานจรรยาบรรณวิชาชีพของคุรุสภา (5 ด้าน 9 ข้อ) และจิตสำนึกทางวิชาชีพ",
+                keywords: ["5 ด้าน", "ต่อตนเอง", "ต่อวิชาชีพ", "ต่อผู้รับบริการ", "ต่อผู้ร่วมประกอบวิชาชีพ", "ต่อสังคม"],
+                structure: "1. ตอบให้ครบ 5 ด้าน (ต่อตนเอง, ต่อวิชาชีพ, ต่อผู้รับบริการ, ต่อผู้ร่วมประกอบวิชาชีพ, ต่อสังคม) 2. เลือก 1 ด้านที่เห็นว่าสำคัญพร้อมให้เหตุผลเชื่อมโยง",
+                sampleAnswer: "จรรยาบรรณของวิชาชีพครูตามข้อบังคับคุรุสภามีทั้งหมด 5 ด้านครับ/ค่ะ ได้แก่ จรรยาบรรณต่อตนเอง ต่อวิชาชีพ ต่อผู้รับบริการ ต่อผู้ร่วมประกอบวิชาชีพ และต่อสังคม ซึ่งทุกด้านล้วนสำคัญเกื้อหนุนกัน แต่สำหรับยุคปัจจุบัน ดิฉัน/กระผม ให้ความสำคัญกับ 'จรรยาบรรณต่อผู้รับบริการ' เป็นพิเศษ เพราะครูต้องรัก เมตตา เอาใจใส่ ช่วยเหลือส่งเสริมและไม่แสวงหาผลประโยชน์จากศิษย์ ซึ่งเป็นหัวใจของการสร้างคนครับ/ค่ะ",
+                pitfalls: "ห้ามตอบจำนวนด้านผิด (ต้องตอบ 5 ด้าน) และอย่าตอบว่า 'ไม่มีข้อไหนสำคัญ'"
+            },
+            {
+                id: 503,
+                category: 'ethics_law',
+                interviewer: 2,
+                question: "ในยุคโซเชียลมีเดีย ครูรุ่นใหม่หลายคนชอบถ่ายคลิป TikTok หรือไลฟ์สดในโรงเรียนร่วมกับนักเรียน คุณมีมุมมองและขอบเขตในการใช้โซเชียลมีเดียในฐานะข้าราชการครูอย่างไร?",
+                criteria: "ประเมินความตระหนักรู้เรื่องสิทธิเด็ก กฎหมาย PDPA และภาพลักษณ์ของข้าราชการครู",
+                keywords: ["สิทธิเด็ก", "PDPA", "ความยินยอม", "ภาพลักษณ์ข้าราชการครู"],
+                structure: "1. เห็นด้วยกับการใช้สื่อสร้างสรรค์เพื่อการเรียนรู้ 2. คำนึงถึงสิทธิส่วนบุคคลของเด็ก (PDPA) และความยินยอมของผู้ปกครอง 3. รักษาเกียรติภูมิและภาพลักษณ์ความเป็นครู ไม่ทำคอนเทนต์ที่ไม่เหมาะสมหรือกระทบเวลาสอน",
+                sampleAnswer: "โซเชียลมีเดียเป็นเครื่องมือที่ดีในการเผยแพร่กิจกรรมสร้างสรรค์ของโรงเรียนครับ/ค่ะ แต่ในฐานะข้าราชการครูต้องคำนึงถึง 3 เรื่องหลัก คือ 1. ไม่รบกวนเวลาเรียนและการสอน 2. เคารพสิทธิส่วนบุคคลของนักเรียนและกฎหมาย PDPA โดยต้องได้รับความยินยอมและไม่ถ่ายภาพที่อาจทำให้เด็กอับอายหรือเกิดอันตราย 3. รักษาภาพลักษณ์และความเหมาะสมตามจรรยาบรรณวิชาชีพครูครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'เป็นสิทธิส่วนตัวของครู ครูจะถ่ายอะไรลงก็ได้'"
+            },
+            {
+                id: 504,
+                category: 'ethics_law',
+                interviewer: 1,
+                question: "หากมีผู้ปกครองนำของขวัญหรือเงินสดมามอบให้คุณเป็นการส่วนตัวในช่วงใกล้สอบหรือวันขึ้นปีใหม่ เพื่อฝากฝังให้ช่วยดูแลลูกเป็นพิเศษ คุณจะปฏิเสธอย่างไรให้รักษาน้ำใจและถูกต้องตามวินัย?",
+                criteria: "ประเมินความซื่อสัตย์สุจริต วินัยข้าราชการ และการสื่อสารอย่างมีศิลปะ",
+                keywords: ["ความซื่อสัตย์สุจริต", "ความเสมอภาค", "รักษาน้ำใจ", "ดูแลทุกคนเท่าเทียม"],
+                structure: "1. ขอบคุณในความปรารถนาดีอย่างสุภาพ 2. ปฏิเสธการรับสิ่งของ/เงินสดโดยอ้างอิงระเบียบวินัยข้าราชการ 3. ยืนยันว่าจะดูแลลูกหลานของผู้ปกครองอย่างเต็มที่และเท่าเทียมกับนักเรียนทุกคนอยู่แล้ว",
+                sampleAnswer: "ดิฉัน/กระผม จะขอบคุณในความเมตตาและความปรารถนาดีของผู้ปกครองด้วยความนอบน้อมครับ/ค่ะ แต่จะขออนุญาตไม่รับของขวัญหรือเงินสด โดยชี้แจงอย่างสุภาพว่าตามวินัยและจรรยาบรรณข้าราชการครูไม่สามารถรับสิ่งตอบแทนได้ และขอให้ผู้ปกครองสบายใจว่าในฐานะครู ดิฉัน/กระผม ยินดีดูแลเอาใจใส่น้องอย่างเต็มที่และยุติธรรมเช่นเดียวกับนักเรียนทุกคนครับ/ค่ะ",
+                pitfalls: "ห้ามรับไว้ก่อนแล้วค่อยคิดทีหลัง หรือปฏิเสธด้วยน้ำเสียงแข็งกร้าวจนผู้ปกครองเสียหน้า"
+            },
+            {
+                id: 505,
+                category: 'ethics_law',
+                interviewer: 2,
+                question: "การลงโทษนักเรียนตามระเบียบกระทรวงศึกษาธิการ สามารถทำได้กี่สถาน อะไรบ้าง และหากนักเรียนทำผิดซ้ำซาก คุณจะเลือกใช้วิธีใด?",
+                criteria: "ประเมินความรู้เรื่องระเบียบกระทรวงศึกษาธิการว่าด้วยการลงโทษนักเรียนฯ พ.ศ. 2548 และแนวทางปรับพฤติกรรมเชิงบวก",
+                keywords: ["4 สถาน", "ว่ากล่าวตักเตือน", "ทำทัณฑ์บน", "ตัดคะแนนความประพฤติ", "ทำกิจกรรมเพื่อให้ปรับเปลี่ยนพฤติกรรม"],
+                structure: "1. ระบุการลงโทษ 4 สถานได้ถูกต้อง (ห้ามเฆี่ยนตี) 2. เลือกใช้การพูดคุยตักเตือนและทำกิจกรรมปรับพฤติกรรมเชิงบวกควบคู่กับการหาสาเหตุ",
+                sampleAnswer: "ตามระเบียบกระทรวงศึกษาธิการ กำหนดโทษไว้ 4 สถานครับ/ค่ะ ได้แก่ 1. ว่ากล่าวตักเตือน 2. ทำทัณฑ์บน 3. ตัดคะแนนความประพฤติ และ 4. ทำกิจกรรมเพื่อให้ปรับเปลี่ยนพฤติกรรม โดยห้ามเฆี่ยนตีเด็ดขาด หากนักเรียนทำผิดซ้ำซาก ดิฉัน/กระผม จะเลือกใช้การพูดคุยทำความเข้าใจหาสาเหตุที่แท้จริง ร่วมกับการทำกิจกรรมเชิงบวกเพื่อปรับพฤติกรรมและประสานผู้ปกครองร่วมดูแลครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'ตีเบา ๆ เพื่อสั่งสอนได้' เพราะผิดระเบียบกระทรวงศึกษาธิการอย่างร้ายแรง"
+            },
+
+            // --- Category 6: High-Pressure Situational & Wit Drills (5 Questions) ---
+            {
+                id: 601,
+                category: 'situational',
+                interviewer: 1,
+                isWitDrill: true,
+                question: "สมมติว่าคุณกำลังจะเข้าสอนในคาบเรียนสำคัญ แต่ ผอ. เรียกให้คุณไปช่วยงานเอกสารด่วนเพื่อต้อนรับคณะศึกษาดูงานที่กำลังจะมาถึงในอีก 30 นาที คุณจะบริหารจัดการสถานการณ์นี้อย่างไร?",
+                criteria: "ประเมินปฏิภาณไหวพริบ การจัดลำดับความสำคัญ (ผู้เรียนต้องไม่ถูกทอดทิ้ง) และการประสานงานในองค์กร",
+                keywords: ["ผู้เรียนต้องได้รับการดูแล", "มอบหมายใบงาน", "ประสานงาน", "รับผิดชอบ"],
+                structure: "1. ไม่ทิ้งเด็กไว้ตามลำพังเด็ดขาด (จัดเตรียมใบงาน/กิจกรรมให้นักเรียนทำหรือฝากครูเวร/ครูคู่ขนานช่วยดูแลชั่วคราว) 2. รีบไปปฏิบัติภารกิจด่วนตามที่ได้รับมอบหมายอย่างเต็มที่ 3. กลับมาชดเชยหรือติดตามงานการสอนให้ครบถ้วน",
+                sampleAnswer: "อันดับแรกดิฉัน/กระผม จะไม่ปล่อยให้นักเรียนอยู่ตามลำพังโดยไม่มีกิจกรรมการเรียนรู้ครับ/ค่ะ จะรีบมอบหมายใบงานหรือกิจกรรมกลุ่มให้นักเรียนทำอย่างชัดเจน พร้อมประสานครูเวรหรือเพื่อนครูห้องใกล้เคียงช่วยดูความเรียบร้อยชั่วคราว จากนั้นรีบไปปฏิบัติหน้าที่ต้อนรับคณะศึกษาดูงานตามที่ ผอ. มอบหมายอย่างเต็มกำลัง และเมื่อเสร็จภารกิจจะรีบกลับมาสรุปบทเรียนให้นักเรียนทันทีครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'ปฏิเสธ ผอ. ทันทีเพราะหน้าที่ครูคือสอนอย่างเดียว' หรือ 'ทิ้งห้องเรียนวิ่งไปหา ผอ. ทันทีโดยไม่ดูเด็ก'"
+            },
+            {
+                id: 602,
+                category: 'situational',
+                interviewer: 3,
+                isWitDrill: true,
+                question: "มีผู้ปกครองที่มีอิทธิพลในท้องถิ่นเดินเข้ามาโวยวายถึงหน้าห้องเรียน กล่าวหาว่าคุณให้เกรดลูกเขาน้อยเกินไป ทั้งที่เด็กไม่เคยส่งงาน คุณจะรับมือสถานการณ์นี้อย่างไร?",
+                criteria: "ประเมินการควบคุมอารมณ์ วุฒิภาวะทางอารมณ์ (EQ) ความยุติธรรม และการใช้หลักฐานเชิงประจักษ์ในการชี้แจง",
+                keywords: ["ใจเย็น", "เชิญไปห้องรับรอง", "หลักฐานคะแนน", "ซ่อมเสริม"],
+                structure: "1. ตั้งสติ ยิ้มรับและเชิญผู้ปกครองออกจากหน้าห้องเรียนไปที่ห้องธุรการ/ห้องรับรอง เพื่อไม่ให้กระทบเด็ก 2. รับฟังอย่างใจเย็น 3. นำหลักฐานคะแนน (ปพ.5) มาชี้แจงอย่างโปร่งใส 4. เปิดโอกาสให้เด็กซ่อมเสริมตามระเบียบ",
+                sampleAnswer: "อันดับแรกจะตั้งสติและเข้าไปต้อนรับด้วยความสุภาพ เชิญผู้ปกครองไปพูดคุยที่ห้องรับรองหรือห้องธุรการเพื่อไม่ให้รบกวนการเรียนของนักเรียน จากนั้นรับฟังด้วยความใจเย็น เมื่อผู้ปกครองอารมณ์เย็นลง จะนำแบบบันทึกผลการเรียน (ปพ.5) และหลักฐานการส่งงานมาชี้แจงให้เห็นถึงเกณฑ์การให้คะแนนที่ยุติธรรม และเสนอแนวทางให้ผู้ปกครองร่วมมือกับครูในการติดตามให้น้องมาส่งงานซ่อมเสริมตามระเบียบของโรงเรียนครับ/ค่ะ",
+                pitfalls: "ห้ามเถียงกลับด้วยอารมณ์หน้าห้องเรียน และห้ามยอมแก้เกรดให้ทันทีเพื่อตัดความรำคาญ"
+            },
+            {
+                id: 603,
+                category: 'situational',
+                interviewer: 1,
+                isWitDrill: true,
+                question: "คำถามวัดไหวพริบนะครับ! ถ้าคณะกรรมการมองว่าคุณยังอายุน้อย ประสบการณ์สอนยังน้อยกว่าผู้เข้าสอบท่านอื่นที่เคยเป็นครูอัตราจ้างมาหลายปี ทำไมเราถึงต้องเลือกคุณครับ?",
+                criteria: "ประเมินการเปลี่ยนจุดอ่อนเป็นจุดแข็ง ความมั่นใจในตนเองโดยไม่ก้าวร้าว และพลังของคนรุ่นใหม่",
+                keywords: ["พลัง", "เรียนรู้ไว", "เทคโนโลยี", "พร้อมทุ่มเท"],
+                structure: "1. ยอมรับอย่างนอบน้อมว่าประสบการณ์ในสนามจริงอาจน้อยกว่า 2. พลิกมุมมองนำเสนอจุดแข็งของคนรุ่นใหม่ (พลังกายใจเต็มเปี่ยม เปิดรับสิ่งใหม่ ทักษะดิจิทัลสูง ไม่มีกรอบความคิดเดิม) 3. ยืนยันความพร้อมในการเรียนรู้จากครูรุ่นพี่",
+                sampleAnswer: "ขอบพระคุณสำหรับคำถามครับ/ค่ะ แม้ประสบการณ์ในสนามจริงของดิฉัน/กระผม อาจยังไม่มากเท่าพี่ ๆ ครูอัตราจ้าง แต่สิ่งที่ดิฉัน/กระผม มีอย่างเต็มเปี่ยมคือ 'พลังของคนรุ่นใหม่' ที่พร้อมเรียนรู้ไว ปรับตัวเก่ง มีทักษะด้านเทคโนโลยีดิจิทัลและนวัตกรรมการสอนสมัยใหม่ ไม่มีกรอบความคิดเดิมมาปิดกั้น และพร้อมเปิดใจรับคำชี้แนะจากคณะครูรุ่นพี่เพื่อทุ่มเทพัฒนาผู้เรียนอย่างเต็มร้อยครับ/ค่ะ",
+                pitfalls: "ห้ามพูดจาข่มหรือเปรียบเทียบในทางลบกับครูอัตราจ้างรุ่นพี่เด็ดขาด ให้พูดถึงจุดแข็งในแบบของเราอย่างนอบน้อม"
+            },
+            {
+                id: 604,
+                category: 'situational',
+                interviewer: 2,
+                isWitDrill: true,
+                question: "หากคุณได้รับมอบหมายให้เป็นครูประจำชั้น แล้วพบว่ามีนักเรียนหญิงชั้นมัธยมต้นตั้งครรภ์ในวัยเรียน คุณจะมีแนวทางช่วยเหลือและคุ้มครองสิทธินักเรียนคนนี้อย่างไร?",
+                criteria: "ประเมินความรู้เรื่อง พ.ร.บ.การป้องกันและแก้ไขปัญหาการตั้งครรภ์ในวัยรุ่น พ.ศ. 2559 และความเมตตาของครู",
+                keywords: ["สิทธิในการศึกษา", "ไม่ไล่ออก", "ประสานผู้ปกครอง", "ดูแลสุขภาพจิต"],
+                structure: "1. ยึดหลักกฎหมายคุ้มครองสิทธิให้นักเรียนได้เรียนต่ออย่างต่อเนื่อง ห้ามบังคับลาออก 2. พูดคุยให้กำลังใจและประสานผู้ปกครองด้วยความเข้าใจ 3. จัดรูปแบบการเรียนที่ยืดหยุ่นและส่งต่อพบแพทย์/นักจิตวิทยา",
+                sampleAnswer: "ตาม พ.ร.บ.การป้องกันและแก้ไขปัญหาการตั้งครรภ์ในวัยรุ่น สถานศึกษาต้องคุ้มครองสิทธิให้นักเรียนได้รับการศึกษาอย่างต่อเนื่องและเหมาะสมครับ/ค่ะ ดิฉัน/กระผม จะเข้าไปพูดคุยให้กำลังใจน้องด้วยความเมตตา ไม่ซ้ำเติมหรือเปิดเผยความลับ จากนั้นประสานผู้ปกครองและรายงานผู้บริหารเพื่อวางแผนการดูแลสุขภาพกายและใจ รวมถึงจัดรูปแบบการเรียนที่ยืดหยุ่นเพื่อให้น้องสามารถเรียนจบการศึกษาและมีอนาคตที่ดีต่อไปครับ/ค่ะ",
+                pitfalls: "ห้ามตอบว่า 'แนะนำให้เด็กย้ายโรงเรียนหรือลาออกไปคลอดก่อนเพื่อรักษาชื่อเสียงโรงเรียน'"
+            },
+            {
+                id: 605,
+                category: 'situational',
+                interviewer: 2,
+                question: "ก่อนจบการสัมภาษณ์ มีอะไรที่คุณอยากจะบอกหรือนำเสนอเพิ่มเติม เพื่อยืนยันความพร้อมของคุณให้คณะกรรมการฟังอีกไหมครับ?",
+                criteria: "ประเมินความมุ่งมั่นตั้งใจจริง (Closing Pitch) ความนอบน้อม และความประทับใจสุดท้ายต่อคณะกรรมการ",
+                keywords: ["ขอบคุณ", "พร้อมปฏิบัติหน้าที่", "อุทิศตน", "ความสุขของนักเรียน"],
+                structure: "1. ขอบคุณโอกาสที่ได้รับ 2. ย้ำจุดยืนความมุ่งมั่น 1 ประโยคที่ทรงพลัง 3. แสดงความพร้อมในการปฏิบัติหน้าที่",
+                sampleAnswer: "ขอขอบพระคุณท่านประธานและคณะกรรมการทุกท่านที่สละเวลารับฟังครับ/ค่ะ ดิฉัน/กระผม {NAME} ขอยืนยันว่า หากได้รับโอกาสบรรจุเป็นข้าราชการครูวิชาเอก{MAJOR} ในครั้งนี้ พร้อมที่จะอุทิศตนทั้งแรงกาย แรงใจ และสติปัญญา ปฏิบัติหน้าที่ด้วยความซื่อสัตย์สุจริต เพื่อพัฒนาลูกศิษย์ทุกคนให้เป็นคนดี คนเก่ง และมีความสุขสมดังเจตนารมณ์ของวิชาชีพครูครับ/ค่ะ ขอบพระคุณครับ/ค่ะ",
+                pitfalls: "อย่าตอบสั้น ๆ แค่ว่า 'ไม่มีครับ ขอบคุณครับ' เพราะนี่คือนาทีทองในการปิดการขายตัวคุณเองให้ประทับใจกรรมการ"
+            }
+        ];
+
+        /**
+         * 2. APPLICATION STATE (VOICE-ONLY EDITION)
+         */
+        let state = {
+            candidateName: '',
+            candidateMajor: 'ทั่วไป',
+            mode: 'random_5',
+            blindListen: false,
+            speakDuration: 120,
+            thinkDuration: 10,
+            sessionQuestions: [],
+            currentIndex: 0,
+            answers: [], // { questionObj, formattedQuestion, userTranscript, audioUrl, speakSeconds, scores: [s1,s2,s3], totalScore, keywordsHit, totalKeywords }
+            audioEnabled: true,
+            speechRate: 1.0,
+            
+            // Voice Recording & Live Speech-to-Text State
+            isRecording: false,
+            finalTranscript: '',
+            interimTranscript: '',
+            speakElapsedSeconds: 0,
+            speakElapsedInterval: null,
+            
+            // Timers & Animations
+            timerInterval: null,
+            thinkInterval: null,
+            secondsRemaining: 120,
+            timerPaused: false,
+            lipSyncInterval: null,
+
+            // Web Audio API & MediaRecorder
+            mediaStream: null,
+            mediaRecorder: null,
+            audioChunks: [],
+            lastAudioUrl: null,
+            audioContext: null,
+            analyser: null,
+            visualizerAnimId: null,
+
+            // Hardware Test Modal State
+            isTestingMic: false,
+            testMicStream: null,
+            testMicCtx: null,
+            testMicAnimId: null
+        };
+
+        const synth = window.speechSynthesis;
+        let thaiVoice = null;
+        let recognition = null;
+
+        /**
+         * 3. INITIALIZATION
+         */
+        window.onload = function() {
+            initVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = initVoices;
+            }
+            initSpeechRecognition();
+            renderSetupScreen();
+            drawIdleVisualizer();
+        };
+
+        function initVoices() {
+            const voices = synth.getVoices();
+            thaiVoice = voices.find(v => v.lang.includes('th-TH') && v.name.includes('Google')) ||
+                        voices.find(v => v.lang.includes('th')) || 
+                        null;
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.lang = 'th-TH';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+
+                recognition.onresult = function(event) {
+                    let interim = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            state.finalTranscript += event.results[i][0].transcript + ' ';
+                        } else {
+                            interim += event.results[i][0].transcript;
+                        }
+                    }
+                    state.interimTranscript = interim;
+                    updateLiveTranscriptUI();
+                };
+
+                recognition.onerror = function(event) {
+                    if (event.error === 'not-allowed') {
+                        showToast('กรุณาอนุญาตการเข้าถึงไมโครโฟนในเบราว์เซอร์ของคุณ', 'error');
+                    }
+                };
+
+                recognition.onend = function() {
+                    if (state.isRecording) {
+                        try { recognition.start(); } catch(e) {}
+                    }
+                };
+            }
+        }
+
+        function renderSetupScreen() {
+            document.getElementById('totalQuestionBadge').textContent = `คลังคำถามทั้งหมด ${QUESTION_BANK.length} ข้อ`;
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const count = QUESTION_BANK.filter(q => q.category === cat.id).length;
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-5 border border-slate-200 hover:border-navy-700 hover:shadow-md transition flex flex-col justify-between group cursor-pointer';
+                card.onclick = () => startSimulation(cat.id);
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-11 h-11 rounded-xl ${cat.color} border flex items-center justify-center text-lg">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                                ${count} คำถาม
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-navy-900 text-base mb-1.5 group-hover:text-gold-600 transition">${cat.title}</h4>
+                        <p class="text-xs sm:text-sm text-slate-500 font-body leading-relaxed mb-4">${cat.desc}</p>
+                    </div>
+                    <div class="flex items-center text-xs font-semibold text-navy-800 group-hover:translate-x-1 transition-transform">
+                        <i class="fa-solid fa-microphone text-rose-500 mr-1.5"></i>
+                        <span>ฝึกพูดตอบหมวดนี้</span>
+                        <i class="fa-solid fa-arrow-right ml-1.5 text-gold-600"></i>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * 4. HARDWARE (MIC & SPEAKER) PRE-EXAM CHECK MODAL
+         */
+        function openHardwareCheckModal() {
+            const modal = document.getElementById('hardwareModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            drawTestMicIdle();
+        }
+
+        function closeHardwareCheckModal() {
+            stopMicTest();
+            stopSpeaking();
+            const modal = document.getElementById('hardwareModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function testSpeakerVoice() {
+            const statusEl = document.getElementById('speakerStatusText');
+            if (!('speechSynthesis' in window)) {
+                statusEl.innerHTML = '<span class="text-amber-600 font-semibold">เบราว์เซอร์นี้ไม่รองรับเสียงสังเคราะห์ ระบบจะใช้แอนิเมชันกรรมการอ่านคำถามอัตโนมัติ</span>';
+                return;
+            }
+            synth.cancel();
+            const sampleText = "สวัสดีครับ ยินดีต้อนรับเข้าสู่ห้องสอบสัมภาษณ์ ภาค ค ตำแหน่งครูผู้ช่วย เชิญนั่งและทำใจให้สบายนะครับ";
+            const utter = new SpeechSynthesisUtterance(sampleText);
+            utter.lang = 'th-TH';
+            if (thaiVoice) utter.voice = thaiVoice;
+            utter.pitch = 0.92;
+            utter.rate = parseFloat(state.speechRate);
+
+            statusEl.innerHTML = '<span class="text-emerald-600 font-bold"><i class="fa-solid fa-volume-high mr-1"></i> กำลังเล่นเสียงทดสอบจากประธานกรรมการ...</span>';
+            utter.onend = () => {
+                statusEl.innerHTML = '<span class="text-emerald-700 font-semibold">✓ ทดสอบเสียงเรียบร้อย! หากได้ยินเสียงชัดเจนแสดงว่าลำโพงพร้อมใช้งาน</span>';
+            };
+            utter.onerror = () => {
+                statusEl.innerHTML = '<span class="text-amber-600 font-semibold">ไม่พบเสียงภาษาไทยในเครื่อง ระบบจะใช้โหมดแอนิเมชันจับเวลาแทนครับ</span>';
+            };
+            synth.speak(utter);
+        }
+
+        async function toggleMicTest() {
+            if (state.isTestingMic) {
+                stopMicTest();
+                return;
+            }
+            const btn = document.getElementById('testMicToggleBtn');
+            const statusEl = document.getElementById('micTestStatusText');
+
+            try {
+                state.testMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                state.isTestingMic = true;
+                btn.innerHTML = '<i class="fa-solid fa-stop mr-1"></i> หยุดทดสอบไมค์';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                btn.classList.add('bg-slate-700', 'hover:bg-slate-800');
+                statusEl.innerHTML = '<span class="text-emerald-600 font-bold">● ไมโครโฟนทำงานปกติ! ลองพูดเพื่อดูแถบคลื่นเสียงด้านบน</span>';
+
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                state.testMicCtx = new AudioCtx();
+                const source = state.testMicCtx.createMediaStreamSource(state.testMicStream);
+                const analyser = state.testMicCtx.createAnalyser();
+                analyser.fftSize = 64;
+                source.connect(analyser);
+
+                const canvas = document.getElementById('testMicCanvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = canvas.offsetWidth || 400;
+                canvas.height = canvas.offsetHeight || 48;
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                function drawTestFrame() {
+                    if (!state.isTestingMic) return;
+                    state.testMicAnimId = requestAnimationFrame(drawTestFrame);
+                    analyser.getByteFrequencyData(dataArray);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    const bars = 24;
+                    const bw = (canvas.width / bars) * 0.65;
+                    const gap = (canvas.width / bars) * 0.35;
+                    for (let i = 0; i < bars; i++) {
+                        const val = dataArray[i] || 10;
+                        const bh = Math.max(5, (val / 255) * (canvas.height - 8));
+                        const x = i * (bw + gap) + gap / 2;
+                        const y = (canvas.height - bh) / 2;
+                        ctx.fillStyle = '#34d399';
+                        ctx.beginPath();
+                        ctx.roundRect(x, y, bw, bh, 3);
+                        ctx.fill();
+                    }
+                }
+                drawTestFrame();
+            } catch (err) {
+                statusEl.innerHTML = '<span class="text-rose-600 font-bold">✕ ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณาตรวจสอบสิทธิ์ไมโครโฟนที่แถบ URL ด้านบน</span>';
+            }
+        }
+
+        function stopMicTest() {
+            state.isTestingMic = false;
+            cancelAnimationFrame(state.testMicAnimId);
+            if (state.testMicStream) {
+                state.testMicStream.getTracks().forEach(t => t.stop());
+                state.testMicStream = null;
+            }
+            if (state.testMicCtx && state.testMicCtx.state !== 'closed') {
+                try { state.testMicCtx.close(); } catch(e) {}
+            }
+            const btn = document.getElementById('testMicToggleBtn');
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-microphone mr-1"></i> เริ่มทดสอบไมค์';
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+                btn.classList.remove('bg-slate-700', 'hover:bg-slate-800');
+            }
+            drawTestMicIdle();
+        }
+
+        function drawTestMicIdle() {
+            const canvas = document.getElementById('testMicCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 400;
+            canvas.height = canvas.offsetHeight || 48;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const bars = 24;
+            const bw = (canvas.width / bars) * 0.65;
+            const gap = (canvas.width / bars) * 0.35;
+            for (let i = 0; i < bars; i++) {
+                const x = i * (bw + gap) + gap / 2;
+                const y = (canvas.height - 5) / 2;
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.beginPath();
+                ctx.roundRect(x, y, bw, 5, 2.5);
+                ctx.fill();
+            }
+        }
+
+        /**
+         * 5. PERSONALIZATION & VOICE-ONLY SIMULATION FLOW
+         */
+        function personalizeText(text) {
+            const nameDisplay = state.candidateName ? state.candidateName : 'ผู้เข้าสอบ';
+            const majorDisplay = state.candidateMajor !== 'ทั่วไป' ? state.candidateMajor : 'ที่สมัครสอบ';
+            return text
+                .replace(/\{NAME\}/g, nameDisplay)
+                .replace(/\{MAJOR\}/g, majorDisplay);
+        }
+
+        function startSimulationFromHero() {
+            const selectedMode = document.getElementById('simModeSelect').value;
+            startSimulation(selectedMode);
+        }
+
+        function startSimulation(mode) {
+            state.candidateName = document.getElementById('candidateNameInput').value.trim();
+            state.candidateMajor = document.getElementById('candidateMajorSelect').value;
+            state.blindListen = document.getElementById('blindListenCheckbox').checked;
+            state.speakDuration = parseInt(document.getElementById('speakDurationSelect').value, 10) || 120;
+            state.thinkDuration = parseInt(document.getElementById('thinkDurationSelect').value, 10);
+            state.mode = mode;
+            state.currentIndex = 0;
+            state.answers = [];
+
+            const candLabel = state.candidateName 
+                ? `${state.candidateName} (วิชาเอก${state.candidateMajor})`
+                : `ว่าที่ข้าราชการครู (วิชาเอก${state.candidateMajor})`;
+            document.getElementById('roomCandidateTag').textContent = `ผู้เข้าสอบ: ${candLabel}`;
+
+            if (mode === 'wit_pressure') {
+                const witQuestions = QUESTION_BANK.filter(q => q.isWitDrill);
+                const shuffled = [...witQuestions].sort(() => 0.5 - Math.random());
+                state.sessionQuestions = shuffled.slice(0, Math.min(5, shuffled.length));
+                document.getElementById('modeBadge').textContent = 'โหมดวัดไหวพริบ & สถานการณ์กดดัน';
+            } else if (mode.startsWith('random_')) {
+                const count = parseInt(mode.split('_')[1], 10) || 5;
+                if (count === 3) {
+                    // Pick 1 question from each of the 3 interviewers for balanced panel realism
+                    const q1 = QUESTION_BANK.filter(q => q.interviewer === 1).sort(() => 0.5 - Math.random())[0];
+                    const q2 = QUESTION_BANK.filter(q => q.interviewer === 2).sort(() => 0.5 - Math.random())[0];
+                    const q3 = QUESTION_BANK.filter(q => q.interviewer === 3).sort(() => 0.5 - Math.random())[0];
+                    state.sessionQuestions = [q1, q2, q3];
+                } else {
+                    const shuffled = [...QUESTION_BANK].sort(() => 0.5 - Math.random());
+                    state.sessionQuestions = shuffled.slice(0, Math.min(count, shuffled.length));
+                }
+                document.getElementById('modeBadge').textContent = `โหมดสอบจำลอง (${count} ข้อ)`;
+            } else {
+                const catObj = CATEGORIES.find(c => c.id === mode);
+                state.sessionQuestions = QUESTION_BANK.filter(q => q.category === mode);
+                document.getElementById('modeBadge').textContent = catObj ? catObj.title : 'ฝึกแยกหมวด';
+            }
+
+            document.getElementById('setupView').classList.add('hidden');
+            document.getElementById('summaryView').classList.add('hidden');
+            document.getElementById('interviewView').classList.remove('hidden');
+            document.getElementById('homeBtn').classList.remove('hidden');
+
+            applyBlindListenState();
+            loadQuestion(0);
+        }
+
+        function applyBlindListenState() {
+            const subBox = document.getElementById('questionSubtitleBox');
+            const blindBox = document.getElementById('blindListeningPlaceholder');
+            const icon = document.getElementById('blindEyeIcon');
+            const txt = document.getElementById('blindBtnText');
+
+            if (state.blindListen) {
+                subBox.classList.add('hidden');
+                blindBox.classList.remove('hidden');
+                icon.className = 'fa-solid fa-eye';
+                txt.textContent = 'แสดงคำถาม';
+            } else {
+                subBox.classList.remove('hidden');
+                blindBox.classList.add('hidden');
+                icon.className = 'fa-solid fa-eye-slash';
+                txt.textContent = 'ซ่อนคำถาม';
+            }
+        }
+
+        function toggleBlindInRoom() {
+            state.blindListen = !state.blindListen;
+            applyBlindListenState();
+        }
+
+        function loadQuestion(index) {
+            stopAllVoiceCapture();
+            stopSpeaking();
+            clearInterval(state.thinkInterval);
+            clearInterval(state.timerInterval);
+
+            state.currentIndex = index;
+            state.finalTranscript = '';
+            state.interimTranscript = '';
+            state.speakElapsedSeconds = 0;
+            state.lastAudioUrl = null;
+
+            const q = state.sessionQuestions[index];
+            const catObj = CATEGORIES.find(c => c.id === q.category);
+            const formattedQ = personalizeText(q.question);
+
+            document.getElementById('currentQNum').textContent = index + 1;
+            document.getElementById('totalQNum').textContent = state.sessionQuestions.length;
+            renderProgressDots();
+
+            setActiveJudgeVisuals(q.interviewer, 'idle');
+
+            const commTitles = {
+                1: 'ผอ.สมชาย วัฒนากูล (ประธานกรรมการ)',
+                2: 'ดร.วิภาดา รัตนโชติ (กรรมการผู้ทรงคุณวุฒิ)',
+                3: 'คุณลุงประเสริฐ สุขสวัสดิ์ (กรรมการผู้แทนชุมชน)'
+            };
+            document.getElementById('questionCategoryTag').textContent = catObj ? catObj.title : '';
+            document.getElementById('questionInterviewerTag').textContent = `ผู้ซักถาม: ${commTitles[q.interviewer]}`;
+            document.getElementById('questionText').textContent = formattedQ;
+
+            // Reset Voice Studio UI
+            document.getElementById('voiceStudioCard').classList.remove('hidden');
+            document.getElementById('evaluationPanel').classList.add('hidden');
+            document.getElementById('startSpeakBtn').classList.remove('hidden');
+            document.getElementById('finishSpeakBtn').classList.add('hidden');
+            document.getElementById('thinkCountdownBox').classList.add('hidden');
+            document.getElementById('thinkCountdownBox').classList.remove('flex');
+            document.getElementById('voiceStagePrompt').textContent = 'กำลังรอให้กรรมการถามคำถามจบ... หรือกดปุ่มด้านล่างเพื่อเริ่มพูดตอบได้ทันที';
+            document.getElementById('liveWordCountBadge').textContent = '0 คำ / 0 วินาที';
+            document.getElementById('liveTranscriptDisplay').innerHTML = '<span class="text-slate-400 italic">เมื่อคุณกดปุ่มไมโครโฟนและเริ่มพูด ข้อความที่ระบบได้ยินจะปรากฏขึ้นที่นี่แบบเรียลไทม์...</span>';
+            drawIdleVisualizer();
+
+            // Reset Rubric Sliders
+            [1, 2, 3].forEach(i => document.getElementById(`rubricSlider-${i}`).value = 4);
+            updateRubricScore();
+
+            state.secondsRemaining = state.speakDuration;
+            updateTimerDisplay();
+
+            // Trigger Committee Voice & Lip-Sync, then start Think Countdown
+            setTimeout(() => {
+                speakCurrentQuestion(() => {
+                    if (!state.isRecording && !document.getElementById('voiceStudioCard').classList.contains('hidden')) {
+                        startThinkCountdown();
+                    }
+                });
+            }, 400);
+        }
+
+        function startThinkCountdown() {
+            clearInterval(state.thinkInterval);
+            const thinkBox = document.getElementById('thinkCountdownBox');
+            const thinkDisplay = document.getElementById('thinkSecondsDisplay');
+            const promptEl = document.getElementById('voiceStagePrompt');
+
+            if (state.thinkDuration <= 0) {
+                thinkBox.classList.add('hidden');
+                thinkBox.classList.remove('flex');
+                promptEl.textContent = 'กรรมการถามจบแล้ว! กดปุ่มสีแดงเพื่อเริ่มพูดตอบสดทันทีครับ';
+                return;
+            }
+
+            let thinkLeft = state.thinkDuration;
+            thinkBox.classList.remove('hidden');
+            thinkBox.classList.add('flex');
+            thinkDisplay.textContent = thinkLeft;
+            promptEl.textContent = `กรรมการถามจบแล้ว! คุณมีเวลาคิด ${thinkLeft} วินาที หรือกดปุ่มสีแดงเพื่อเริ่มพูดตอบได้เลย`;
+
+            state.thinkInterval = setInterval(() => {
+                if (state.isRecording) {
+                    clearInterval(state.thinkInterval);
+                    thinkBox.classList.add('hidden');
+                    thinkBox.classList.remove('flex');
+                    return;
+                }
+                thinkLeft--;
+                thinkDisplay.textContent = thinkLeft;
+                if (thinkLeft <= 0) {
+                    clearInterval(state.thinkInterval);
+                    thinkBox.classList.add('hidden');
+                    thinkBox.classList.remove('flex');
+                    promptEl.textContent = 'หมดเวลาคิดแล้ว! กดปุ่มสีแดงเพื่อเริ่มพูดตอบสดทันทีครับ';
+                    showToast('หมดเวลาคิดแล้ว! กดไมโครโฟนเพื่อเริ่มพูดตอบเลยครับ', 'warning');
+                }
+            }, 1000);
+        }
+
+        function renderProgressDots() {
+            const container = document.getElementById('progressDots');
+            container.innerHTML = '';
+            state.sessionQuestions.forEach((_, idx) => {
+                const dot = document.createElement('span');
+                if (idx < state.currentIndex) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                } else if (idx === state.currentIndex) {
+                    dot.className = 'w-6 h-2.5 rounded-full bg-gold-500 transition-all';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300';
+                }
+                container.appendChild(dot);
+            });
+        }
+
+        /**
+         * 6. CARTOON JUDGE LIP-SYNC & ATTENTIVE LISTENING ANIMATIONS
+         */
+        function setActiveJudgeVisuals(activeId, mode) {
+            [1, 2, 3].forEach(id => {
+                const slot = document.getElementById(`judgeSlot-${id}`);
+                const statusPill = document.getElementById(`judgeStatus-${id}`);
+                const plate = document.getElementById(`plate-${id}`);
+                const micLed = document.getElementById(`micLed-${id}`);
+                const avatarWrapper = slot.querySelector('.avatar-idle');
+
+                if (mode === 'listening') {
+                    slot.classList.remove('judge-inactive');
+                    if (id === activeId) {
+                        slot.classList.add('judge-active');
+                        statusPill.classList.remove('hidden');
+                        statusPill.className = 'mb-1 bg-emerald-500 text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full shadow-lg flex items-center space-x-1.5';
+                        statusPill.innerHTML = '<i class="fa-solid fa-ear-listen"></i><span>กำลังตั้งใจฟังคุณ</span>';
+                    } else {
+                        slot.classList.remove('judge-active');
+                        statusPill.classList.add('hidden');
+                    }
+                    if (avatarWrapper) avatarWrapper.classList.add('avatar-nod');
+                    return;
+                }
+
+                statusPill.className = 'hidden mb-1 bg-gold-500 text-navy-950 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full shadow-lg flex items-center space-x-1.5';
+                statusPill.innerHTML = '<span>กำลังซักถาม</span><div class="flex items-center space-x-0.5 h-3"><div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div><div class="wave-bar !bg-navy-950"></div></div>';
+
+                if (id === activeId) {
+                    slot.classList.add('judge-active');
+                    slot.classList.remove('judge-inactive');
+                    plate.classList.add('border-gold-400', 'ring-2', 'ring-gold-400/50');
+                    
+                    if (mode === 'speaking') {
+                        statusPill.classList.remove('hidden');
+                        micLed.classList.remove('bg-slate-500');
+                        micLed.classList.add('bg-emerald-400', 'animate-ping');
+                        if (avatarWrapper) avatarWrapper.classList.add('avatar-nod');
+                    } else {
+                        statusPill.classList.add('hidden');
+                        micLed.classList.remove('bg-emerald-400', 'animate-ping');
+                        micLed.classList.add('bg-amber-400');
+                        if (avatarWrapper) avatarWrapper.classList.remove('avatar-nod');
+                    }
+                } else {
+                    slot.classList.remove('judge-active');
+                    slot.classList.add('judge-inactive');
+                    statusPill.classList.add('hidden');
+                    plate.classList.remove('border-gold-400', 'ring-2', 'ring-gold-400/50');
+                    micLed.classList.remove('bg-emerald-400', 'bg-amber-400', 'animate-ping');
+                    micLed.classList.add('bg-slate-500');
+                    if (avatarWrapper) avatarWrapper.classList.remove('avatar-nod');
+                }
+            });
+        }
+
+        function startLipSync(judgeId) {
+            stopLipSync();
+            const closedMouth = document.getElementById(`mouthClosed-${judgeId}`);
+            const openMouth = document.getElementById(`mouthOpen-${judgeId}`);
+            const tongue = document.getElementById(`tongue-${judgeId}`);
+
+            let toggle = false;
+            state.lipSyncInterval = setInterval(() => {
+                toggle = !toggle;
+                if (toggle) {
+                    const ry = (Math.random() * 3.5 + 3.2).toFixed(1);
+                    const rx = (Math.random() * 2.5 + 7.5).toFixed(1);
+                    openMouth.setAttribute('ry', ry);
+                    openMouth.setAttribute('rx', rx);
+                    closedMouth.classList.add('hidden');
+                    openMouth.classList.remove('hidden');
+                    tongue.classList.remove('hidden');
+                } else {
+                    closedMouth.classList.remove('hidden');
+                    openMouth.classList.add('hidden');
+                    tongue.classList.add('hidden');
+                }
+            }, 135);
+        }
+
+        function stopLipSync() {
+            clearInterval(state.lipSyncInterval);
+            [1, 2, 3].forEach(id => {
+                const closedMouth = document.getElementById(`mouthClosed-${id}`);
+                const openMouth = document.getElementById(`mouthOpen-${id}`);
+                const tongue = document.getElementById(`tongue-${id}`);
+                if (closedMouth) closedMouth.classList.remove('hidden');
+                if (openMouth) openMouth.classList.add('hidden');
+                if (tongue) tongue.classList.add('hidden');
+            });
+        }
+
+        function speakCurrentQuestion(onFinishedCallback) {
+            const q = state.sessionQuestions[state.currentIndex];
+            if (!q) return;
+            const textToSpeak = personalizeText(q.question);
+
+            stopSpeaking();
+
+            const estimatedDuration = Math.max(2500, textToSpeak.length * 65 / parseFloat(state.speechRate));
+
+            // Fallback if audio is muted or speechSynthesis unavailable
+            if (!state.audioEnabled || !('speechSynthesis' in window)) {
+                setActiveJudgeVisuals(q.interviewer, 'speaking');
+                startLipSync(q.interviewer);
+                setTimeout(() => {
+                    stopLipSync();
+                    setActiveJudgeVisuals(q.interviewer, 'idle');
+                    if (typeof onFinishedCallback === 'function') onFinishedCallback();
+                }, Math.min(estimatedDuration, 4500));
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'th-TH';
+            if (thaiVoice) utterance.voice = thaiVoice;
+
+            const baseRate = parseFloat(state.speechRate);
+            if (q.interviewer === 1) {
+                utterance.pitch = 0.88; // ผอ.สมชาย เสียงทุ้มสุขุม
+                utterance.rate = baseRate;
+            } else if (q.interviewer === 2) {
+                utterance.pitch = 1.18; // ดร.วิภาดา เสียงผู้หญิงชัดเจน
+                utterance.rate = baseRate * 1.02;
+            } else {
+                utterance.pitch = 0.94; // คุณลุงประเสริฐ เสียงอบอุ่นนุ่มนวล
+                utterance.rate = baseRate * 0.94;
+            }
+
+            utterance.onstart = () => {
+                setActiveJudgeVisuals(q.interviewer, 'speaking');
+                startLipSync(q.interviewer);
+            };
+            utterance.onend = () => {
+                stopLipSync();
+                setActiveJudgeVisuals(q.interviewer, 'idle');
+                if (typeof onFinishedCallback === 'function') onFinishedCallback();
+            };
+            utterance.onerror = () => {
+                stopLipSync();
+                setActiveJudgeVisuals(q.interviewer, 'idle');
+                if (typeof onFinishedCallback === 'function') onFinishedCallback();
+            };
+
+            synth.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window && synth.speaking) {
+                synth.cancel();
+            }
+            stopLipSync();
+            const q = state.sessionQuestions[state.currentIndex];
+            if (q && !state.isRecording) setActiveJudgeVisuals(q.interviewer, 'idle');
+        }
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            const icon = document.getElementById('audioIcon');
+            const text = document.getElementById('audioText');
+
+            if (state.audioEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                text.textContent = 'เปิดเสียงพูด';
+                showToast('เปิดเสียงพูดของกรรมการแล้ว', 'info');
+            } else {
+                stopSpeaking();
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                text.textContent = 'ปิดเสียงอยู่';
+                showToast('ปิดเสียงพูดของกรรมการแล้ว', 'info');
+            }
+        }
+
+        document.getElementById('speechRateSelect').addEventListener('change', function(e) {
+            state.speechRate = e.target.value;
+            document.getElementById('speechRateSelectMobile').value = e.target.value;
+        });
+
+        function syncSpeechRate(val) {
+            state.speechRate = val;
+            document.getElementById('speechRateSelect').value = val;
+        }
+
+        /**
+         * 7. VOICE-ONLY LIVE RECORDING, WEB AUDIO VISUALIZER & SPEECH-TO-TEXT
+         */
+        async function startVoiceResponse() {
+            if (state.isRecording) return;
+
+            stopSpeaking();
+            clearInterval(state.thinkInterval);
+            document.getElementById('thinkCountdownBox').classList.add('hidden');
+            document.getElementById('thinkCountdownBox').classList.remove('flex');
+
+            state.isRecording = true;
+            state.finalTranscript = '';
+            state.interimTranscript = '';
+            state.audioChunks = [];
+            state.speakElapsedSeconds = 0;
+
+            document.getElementById('startSpeakBtn').classList.add('hidden');
+            document.getElementById('finishSpeakBtn').classList.remove('hidden');
+            document.getElementById('voiceStagePrompt').innerHTML = '<span class="text-rose-400 font-bold animate-pulse">● กำลังบันทึกเสียงพูดของคุณ...</span> พูดด้วยน้ำเสียงฉะฉาน มั่นใจ สบตากรรมการ';
+            document.getElementById('liveTranscriptDisplay').innerHTML = '<span class="text-slate-400 italic">กำลังฟังเสียงพูดของคุณ...</span>';
+
+            const q = state.sessionQuestions[state.currentIndex];
+            if (q) setActiveJudgeVisuals(q.interviewer, 'listening');
+
+            startTimer(state.speakDuration);
+            clearInterval(state.speakElapsedInterval);
+            state.speakElapsedInterval = setInterval(() => {
+                state.speakElapsedSeconds++;
+                updateLiveTranscriptUI();
+            }, 1000);
+
+            if (recognition) {
+                try { recognition.start(); } catch(e) {}
+            }
+
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    state.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    
+                    if (typeof MediaRecorder !== 'undefined') {
+                        state.mediaRecorder = new MediaRecorder(state.mediaStream);
+                        state.mediaRecorder.ondataavailable = (e) => {
+                            if (e.data && e.data.size > 0) state.audioChunks.push(e.data);
+                        };
+                        state.mediaRecorder.onstop = () => {
+                            if (state.audioChunks.length > 0) {
+                                const audioBlob = new Blob(state.audioChunks, { type: 'audio/webm' });
+                                state.lastAudioUrl = URL.createObjectURL(audioBlob);
+                                renderAudioPlaybackElement(state.lastAudioUrl);
+                            }
+                        };
+                        state.mediaRecorder.start();
+                    }
+
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        state.audioContext = new AudioCtx();
+                        const source = state.audioContext.createMediaStreamSource(state.mediaStream);
+                        state.analyser = state.audioContext.createAnalyser();
+                        state.analyser.fftSize = 64;
+                        source.connect(state.analyser);
+                        animateLiveVisualizer();
+                    }
+                }
+            } catch (err) {
+                showToast('ไม่สามารถเข้าถึงไมโครโฟนสำหรับอัดเสียงได้ แต่ระบบจับเวลาฝึกพูดยังทำงานปกติ', 'warning');
+                animateSimulatedVisualizer();
+            }
+        }
+
+        function stopAllVoiceCapture() {
+            state.isRecording = false;
+            clearInterval(state.speakElapsedInterval);
+            cancelAnimationFrame(state.visualizerAnimId);
+
+            if (recognition) {
+                try { recognition.stop(); } catch(e) {}
+            }
+            if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+                try { state.mediaRecorder.stop(); } catch(e) {}
+            }
+            if (state.mediaStream) {
+                state.mediaStream.getTracks().forEach(track => track.stop());
+                state.mediaStream = null;
+            }
+            if (state.audioContext && state.audioContext.state !== 'closed') {
+                try { state.audioContext.close(); } catch(e) {}
+            }
+            drawIdleVisualizer();
+        }
+
+        function updateLiveTranscriptUI() {
+            const fullText = (state.finalTranscript + state.interimTranscript).trim();
+            const displayEl = document.getElementById('liveTranscriptDisplay');
+            const badgeEl = document.getElementById('liveWordCountBadge');
+
+            const approxWords = fullText ? fullText.split(/\s+/).length : 0;
+            badgeEl.textContent = `${approxWords} ช่วงคำ / ${state.speakElapsedSeconds} วินาที`;
+
+            if (fullText) {
+                displayEl.innerHTML = `<span class="text-slate-900 font-medium">${escapeHTML(state.finalTranscript)}</span><span class="text-slate-400">${escapeHTML(state.interimTranscript)}</span>`;
+                displayEl.scrollTop = displayEl.scrollHeight;
+            }
+        }
+
+        function animateLiveVisualizer() {
+            const canvas = document.getElementById('audioVisualizerCanvas');
+            if (!canvas || !state.analyser) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 400;
+            canvas.height = canvas.offsetHeight || 64;
+
+            const bufferLength = state.analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function renderFrame() {
+                if (!state.isRecording) return;
+                state.visualizerAnimId = requestAnimationFrame(renderFrame);
+                state.analyser.getByteFrequencyData(dataArray);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const barCount = 28;
+                const barWidth = (canvas.width / barCount) * 0.65;
+                const gap = (canvas.width / barCount) * 0.35;
+
+                for (let i = 0; i < barCount; i++) {
+                    const val = dataArray[i] || 12;
+                    const barHeight = Math.max(6, (val / 255) * (canvas.height - 10));
+                    const x = i * (barWidth + gap) + gap / 2;
+                    const y = (canvas.height - barHeight) / 2;
+
+                    const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+                    gradient.addColorStop(0, '#fbbf24');
+                    gradient.addColorStop(1, '#f43f5e');
+                    ctx.fillStyle = gradient;
+
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, barWidth, barHeight, 4);
+                    ctx.fill();
+                }
+            }
+            renderFrame();
+        }
+
+        function animateSimulatedVisualizer() {
+            const canvas = document.getElementById('audioVisualizerCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 400;
+            canvas.height = canvas.offsetHeight || 64;
+
+            function renderSim() {
+                if (!state.isRecording) return;
+                state.visualizerAnimId = requestAnimationFrame(renderSim);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const barCount = 28;
+                const barWidth = (canvas.width / barCount) * 0.65;
+                const gap = (canvas.width / barCount) * 0.35;
+
+                for (let i = 0; i < barCount; i++) {
+                    const barHeight = Math.max(6, Math.random() * 34 + 6);
+                    const x = i * (barWidth + gap) + gap / 2;
+                    const y = (canvas.height - barHeight) / 2;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, barWidth, barHeight, 4);
+                    ctx.fill();
+                }
+            }
+            renderSim();
+        }
+
+        function drawIdleVisualizer() {
+            const canvas = document.getElementById('audioVisualizerCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 400;
+            canvas.height = canvas.offsetHeight || 64;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const barCount = 28;
+            const barWidth = (canvas.width / barCount) * 0.65;
+            const gap = (canvas.width / barCount) * 0.35;
+            for (let i = 0; i < barCount; i++) {
+                const x = i * (barWidth + gap) + gap / 2;
+                const y = (canvas.height - 6) / 2;
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.beginPath();
+                ctx.roundRect(x, y, barWidth, 6, 3);
+                ctx.fill();
+            }
+        }
+
+        function renderAudioPlaybackElement(url) {
+            const container = document.getElementById('audioPlayerContainer');
+            if (!container) return;
+            if (url) {
+                container.innerHTML = `<audio controls src="${url}" class="w-full h-10 rounded-lg"></audio>`;
+            } else {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">ไม่มีไฟล์เสียงบันทึกในข้อนี้</span>`;
+            }
+        }
+
+        /**
+         * 8. TIMER & VOICE EVALUATION
+         */
+        function startTimer(seconds) {
+            clearInterval(state.timerInterval);
+            state.secondsRemaining = seconds;
+            state.timerPaused = false;
+            updateTimerDisplay();
+
+            const toggleBtn = document.getElementById('timerToggleBtn');
+            toggleBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+
+            state.timerInterval = setInterval(() => {
+                if (!state.timerPaused && state.secondsRemaining > 0) {
+                    state.secondsRemaining--;
+                    updateTimerDisplay();
+                    if (state.secondsRemaining === 20) {
+                        showToast('เหลือเวลาอีก 20 วินาที เตรียมสรุปจบคำตอบนะครับ', 'warning');
+                    } else if (state.secondsRemaining === 0) {
+                        showToast('หมดเวลาพูดตอบสำหรับข้อนี้แล้วครับ!', 'warning');
+                        if (state.isRecording) {
+                            finishVoiceResponseAndEvaluate();
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        function toggleTimer() {
+            state.timerPaused = !state.timerPaused;
+            const toggleBtn = document.getElementById('timerToggleBtn');
+            toggleBtn.innerHTML = state.timerPaused ? '<i class="fa-solid fa-play text-emerald-600"></i>' : '<i class="fa-solid fa-pause"></i>';
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.secondsRemaining / 60).toString().padStart(2, '0');
+            const secs = (state.secondsRemaining % 60).toString().padStart(2, '0');
+            const display = document.getElementById('timerDisplay');
+            display.textContent = `${mins}:${secs}`;
+
+            if (state.secondsRemaining <= 20) {
+                display.classList.remove('text-navy-900');
+                display.classList.add('text-rose-600');
+            } else {
+                display.classList.add('text-navy-900');
+                display.classList.remove('text-rose-600');
+            }
+        }
+
+        function finishVoiceResponseAndEvaluate() {
+            const spokenDuration = Math.max(1, state.speakElapsedSeconds);
+            const capturedTranscript = (state.finalTranscript + state.interimTranscript).trim();
+
+            stopAllVoiceCapture();
+            stopSpeaking();
+            clearInterval(state.timerInterval);
+
+            const q = state.sessionQuestions[state.currentIndex];
+            setActiveJudgeVisuals(q.interviewer, 'idle');
+
+            // Speaking Pacing Analysis (Too short / Optimal / Too long)
+            document.getElementById('speakingStatsPill').textContent = `เวลาที่ใช้พูดตอบ: ${spokenDuration} วินาที`;
+            const pacingPill = document.getElementById('pacingFeedbackPill');
+            if (spokenDuration < 20) {
+                pacingPill.textContent = 'สั้นไปนิด (ควรขยายความ 45-90 วิ)';
+                pacingPill.className = 'bg-amber-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs';
+            } else if (spokenDuration > 105) {
+                pacingPill.textContent = 'ค่อนข้างยาว (ระวังเวลาหมดก่อนสรุป)';
+                pacingPill.className = 'bg-rose-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs';
+            } else {
+                pacingPill.textContent = 'จังหวะเวลาพูดกำลังดีเยี่ยม ✓';
+                pacingPill.className = 'bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs';
+            }
+
+            renderAudioPlaybackElement(state.lastAudioUrl);
+
+            const reviewEl = document.getElementById('finalTranscriptReview');
+            if (capturedTranscript) {
+                reviewEl.textContent = `"${capturedTranscript}"`;
+                reviewEl.classList.remove('italic', 'text-slate-400');
+            } else {
+                reviewEl.textContent = '(ระบบถอดเสียงไม่ได้รับข้อความอัตโนมัติในเบราว์เซอร์นี้ — กรุณากดฟังเสียงจากเครื่องเล่นด้านบนเพื่อประเมินตนเอง)';
+                reviewEl.classList.add('italic', 'text-slate-400');
+            }
+
+            document.getElementById('evalCriteria').textContent = q.criteria;
+
+            // Keyword Detection
+            const kwContainer = document.getElementById('evalKeywords');
+            kwContainer.innerHTML = '';
+            let hitCount = 0;
+
+            q.keywords.forEach(kw => {
+                const matched = capturedTranscript.toLowerCase().includes(kw.toLowerCase());
+                if (matched) hitCount++;
+                const badge = document.createElement('span');
+                badge.className = matched 
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs'
+                    : 'px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+                badge.innerHTML = matched ? `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>${kw}` : kw;
+                kwContainer.appendChild(badge);
+            });
+
+            if (capturedTranscript) {
+                const autoContentScore = Math.min(5, Math.max(2, Math.round((hitCount / q.keywords.length) * 4) + 1));
+                document.getElementById('rubricSlider-2').value = autoContentScore;
+            } else {
+                document.getElementById('rubricSlider-2').value = 4;
+            }
+            updateRubricScore();
+
+            document.getElementById('evalStructure').textContent = q.structure;
+            document.getElementById('evalSampleAnswer').textContent = `"${personalizeText(q.sampleAnswer)}"`;
+            document.getElementById('evalPitfalls').textContent = q.pitfalls;
+
+            const nextBtn = document.getElementById('nextQuestionBtn');
+            if (state.currentIndex === state.sessionQuestions.length - 1) {
+                nextBtn.innerHTML = '<span>ดูใบสรุปผลคะแนน (100 คะแนน)</span> <i class="fa-solid fa-flag-checkered ml-2"></i>';
+            } else {
+                nextBtn.innerHTML = '<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right ml-2"></i>';
+            }
+
+            document.getElementById('voiceStudioCard').classList.add('hidden');
+            const evalPanel = document.getElementById('evaluationPanel');
+            evalPanel.classList.remove('hidden');
+            evalPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function updateRubricScore() {
+            let sum = 0;
+            [1, 2, 3].forEach(i => {
+                const val = parseInt(document.getElementById(`rubricSlider-${i}`).value, 10);
+                document.getElementById(`rubricVal-${i}`).textContent = `${val} / 5`;
+                sum += val;
+            });
+            document.getElementById('questionSubtotalScore').textContent = sum;
+        }
+
+        function skipQuestion() {
+            stopAllVoiceCapture();
+            const q = state.sessionQuestions[state.currentIndex];
+            state.answers.push({
+                questionObj: q,
+                formattedQuestion: personalizeText(q.question),
+                userTranscript: '(ข้ามคำถามข้อนี้)',
+                audioUrl: null,
+                speakSeconds: 0,
+                scores: [0, 0, 0],
+                totalScore: 0,
+                keywordsHit: 0,
+                totalKeywords: q.keywords.length
+            });
+            advanceToNext();
+        }
+
+        function goToNextQuestion() {
+            const q = state.sessionQuestions[state.currentIndex];
+            const capturedTranscript = (state.finalTranscript + state.interimTranscript).trim();
+
+            const s1 = parseInt(document.getElementById('rubricSlider-1').value, 10);
+            const s2 = parseInt(document.getElementById('rubricSlider-2').value, 10);
+            const s3 = parseInt(document.getElementById('rubricSlider-3').value, 10);
+
+            let hitCount = 0;
+            q.keywords.forEach(kw => {
+                if (capturedTranscript.toLowerCase().includes(kw.toLowerCase())) hitCount++;
+            });
+
+            state.answers.push({
+                questionObj: q,
+                formattedQuestion: personalizeText(q.question),
+                userTranscript: capturedTranscript || '(บันทึกเสียงพูดตอบแล้ว)',
+                audioUrl: state.lastAudioUrl,
+                speakSeconds: state.speakElapsedSeconds,
+                scores: [s1, s2, s3],
+                totalScore: s1 + s2 + s3,
+                keywordsHit: hitCount,
+                totalKeywords: q.keywords.length
+            });
+
+            advanceToNext();
+        }
+
+        function advanceToNext() {
+            if (state.currentIndex + 1 < state.sessionQuestions.length) {
+                loadQuestion(state.currentIndex + 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showSummaryScreen();
+            }
+        }
+
+        /**
+         * 9. FINAL 100-POINT K.K.S. SCORECARD REPORT & EXPORT
+         */
+        function showSummaryScreen() {
+            stopAllVoiceCapture();
+            stopSpeaking();
+            clearInterval(state.timerInterval);
+
+            document.getElementById('interviewView').classList.add('hidden');
+            document.getElementById('summaryView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            document.getElementById('sumCandidateName').textContent = `ผู้เข้าสอบ: ${state.candidateName || 'ว่าที่ข้าราชการครู'}`;
+            document.getElementById('sumCandidateMajor').textContent = `กลุ่มวิชาเอก: ${state.candidateMajor} | โหมดฝึกพูดตอบสดด้วยเสียงล้วน`;
+
+            const totalQ = state.sessionQuestions.length;
+            const maxRawScore = totalQ * 15;
+            const totalRawScore = state.answers.reduce((sum, item) => sum + item.totalScore, 0);
+            const totalKwHit = state.answers.reduce((sum, item) => sum + item.keywordsHit, 0);
+            const totalKwAll = state.answers.reduce((sum, item) => sum + item.totalKeywords, 0);
+            const totalSpeakSec = state.answers.reduce((sum, item) => sum + item.speakSeconds, 0);
+
+            // Convert to 100-point K.K.S. Scale
+            const score100 = maxRawScore > 0 ? Math.round((totalRawScore / maxRawScore) * 100) : 0;
+            const kwPct = totalKwAll > 0 ? Math.round((totalKwHit / totalKwAll) * 100) : 0;
+            const avgSpeakSec = totalQ > 0 ? Math.round(totalSpeakSec / totalQ) : 0;
+
+            document.getElementById('sumScore100').textContent = score100;
+            document.getElementById('sumKeywordRate').textContent = `${kwPct}%`;
+            document.getElementById('sumAvgSpeakTime').textContent = `${avgSpeakSec} วิ`;
+
+            // 3 Component Breakdown Percentages
+            const maxPerComp = totalQ * 5;
+            [0, 1, 2].forEach(cIdx => {
+                const compSum = state.answers.reduce((sum, item) => sum + (item.scores[cIdx] || 0), 0);
+                const compPct = maxPerComp > 0 ? Math.round((compSum / maxPerComp) * 100) : 0;
+                document.getElementById(`compPct-${cIdx + 1}`).textContent = `${compPct}%`;
+                document.getElementById(`compBar-${cIdx + 1}`).style.width = `${compPct}%`;
+            });
+
+            let readinessText = 'ควรฝึกพูดเพิ่มเติม';
+            let strengthText = 'กล้ากดไมโครโฟนฝึกพูดตอบสดภายใต้ความกดดันของเวลาจริง';
+            let improveText = 'ลองฟังเทปเสียงตัวเองย้อนหลัง ลดคำฟุ่มเฟือย (เอ่อ, อ่า, แบบว่า) และฝึกพูดให้เข้าประเด็นคีย์เวิร์ดภายใน 60-90 วินาที';
+
+            if (score100 >= 85) {
+                readinessText = 'ดีเยี่ยม พร้อมบรรจุ 🌟';
+                strengthText = 'พูดตอบได้ฉะฉาน น้ำเสียงมั่นใจ ไหวพริบดีเยี่ยม และจับประเด็นคีย์เวิร์ดสำคัญได้ครบถ้วนโดยไม่ต้องพึ่งสคริปต์';
+                improveText = 'รักษาระดับน้ำเสียงที่นุ่มนวลหนักแน่น จังหวะการเว้นวรรค และรอยยิ้มที่เป็นมิตรในวันสอบจริงครับ';
+            } else if (score100 >= 65) {
+                readinessText = 'ผ่านเกณฑ์มาตรฐานดี 👍';
+                strengthText = 'สามารถเรียบเรียงคำพูดตอบสดได้ดี มีทัศนคติเชิงบวกและไหวพริบในการแก้ปัญหาเหมาะสมกับความเป็นครู';
+                improveText = 'ฝึกเปิดประโยคแรกให้ทรงพลัง (เช่น สรุปคำตอบหลักก่อน แล้วค่อยขยายเหตุผล 1-2-3) จะช่วยให้กรรมการฟังง่ายขึ้นมาก';
+            }
+
+            document.getElementById('sumReadiness').textContent = readinessText;
+            document.getElementById('sumStrengths').textContent = strengthText;
+            document.getElementById('sumImprovements').textContent = improveText;
+
+            const listContainer = document.getElementById('summaryDetailsList');
+            listContainer.innerHTML = '';
+
+            state.answers.forEach((item, idx) => {
+                const audioHtml = item.audioUrl 
+                    ? `<div class="mt-2"><audio controls src="${item.audioUrl}" class="w-full h-9"></audio></div>`
+                    : '';
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-bold text-navy-800 bg-navy-100 px-2.5 py-1 rounded-lg">ข้อที่ ${idx + 1}</span>
+                            <span class="text-xs text-slate-500 font-medium"><i class="fa-regular fa-clock mr-1"></i>พูด ${item.speakSeconds} วินาที</span>
+                        </div>
+                        <span class="text-xs font-bold text-gold-600 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">
+                            คะแนนประเมิน: ${item.totalScore} / 15 (คีย์เวิร์ด ${item.keywordsHit}/${item.totalKeywords})
+                        </span>
+                    </div>
+                    <p class="font-bold text-navy-900 text-sm sm:text-base">${item.formattedQuestion}</p>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 font-body">
+                        <strong class="text-slate-900 block mb-1">บันทึกเสียงพูดและข้อความที่ถอดเสียงได้:</strong>
+                        <p>${escapeHTML(item.userTranscript)}</p>
+                        ${audioHtml}
+                    </div>
+                    <div class="text-xs text-emerald-800 bg-emerald-50/70 p-3 rounded-xl border border-emerald-100 font-body">
+                        <strong>คีย์เวิร์ดสำคัญ:</strong> ${item.questionObj.keywords.join(', ')}
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function buildReportText() {
+            let text = `============================================================\n`;
+            text += `ใบสรุปผลการประเมินสอบสัมภาษณ์จำลอง ภาค ค ครูผู้ช่วย (Voice-Only)\n`;
+            text += `============================================================\n`;
+            text += `ผู้เข้าสอบ: ${state.candidateName || 'ว่าที่ข้าราชการครู'}\n`;
+            text += `กลุ่มวิชาเอก: ${state.candidateMajor}\n`;
+            text += `คะแนนประเมินรวม: ${document.getElementById('sumScore100').textContent} / 100 คะแนน (${document.getElementById('sumReadiness').textContent})\n`;
+            text += `อัตราตรวจพบคีย์เวิร์ด: ${document.getElementById('sumKeywordRate').textContent} | เวลาพูดเฉลี่ย: ${document.getElementById('sumAvgSpeakTime').textContent}\n`;
+            text += `------------------------------------------------------------\n\n`;
+
+            state.answers.forEach((item, idx) => {
+                text += `[ข้อที่ ${idx + 1}] (เวลาพูด ${item.speakSeconds} วินาที | คะแนน ${item.totalScore}/15)\n`;
+                text += `คำถาม: ${item.formattedQuestion}\n`;
+                text += `คำตอบที่พูด: ${item.userTranscript}\n`;
+                text += `คีย์เวิร์ดสำคัญ: ${item.questionObj.keywords.join(', ')}\n`;
+                text += `แนวทางคำตอบตัวอย่าง: ${personalizeText(item.questionObj.sampleAnswer)}\n\n`;
+            });
+            return text;
+        }
+
+        function downloadSummaryTxt() {
+            const text = buildReportText();
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ผลสอบสัมภาษณ์ครูผู้ช่วย_${state.candidateName || 'ผู้เข้าสอบ'}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดไฟล์รายงาน (.txt) เรียบร้อยแล้ว!', 'success');
+        }
+
+        function copySummaryToClipboard() {
+            const text = buildReportText();
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกใบประเมินผลลงคลิปบอร์ดแล้ว!', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกข้อความได้', 'error');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Navigation & Modal Helpers
+        function confirmReturnHome() {
+            if (!document.getElementById('summaryView').classList.contains('hidden')) {
+                resetToSetup();
+                return;
+            }
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetToSetup() {
+            closeConfirmModal();
+            stopAllVoiceCapture();
+            stopSpeaking();
+            clearInterval(state.timerInterval);
+            clearInterval(state.thinkInterval);
+
+            document.getElementById('interviewView').classList.add('hidden');
+            document.getElementById('summaryView').classList.add('hidden');
+            document.getElementById('homeBtn').classList.add('hidden');
+            document.getElementById('setupView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                info: 'bg-navy-900 text-white border-navy-700',
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                error: 'bg-rose-700 text-white border-rose-600'
+            };
+
+            const icons = {
+                info: 'fa-circle-info',
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark'
+            };
+
+            toast.className = `${styles[type]} border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center space-x-2.5 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0 max-w-sm`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag])
+            );
+        }
+    </script>
+</body>
+</html>
