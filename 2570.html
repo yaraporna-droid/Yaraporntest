@@ -1,0 +1,3284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สมุดตารางอ่านหนังสือเตรียมสอบครูผู้ช่วย (เป้าหมายปี 2570)</title>
+  <!-- โหลด Tailwind CSS สำหรับจัดเลย์เอาต์และสีสันแบบ Responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- โหลดฟอนต์ภาษาไทย Prompt, Noto Sans Thai และ Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Prompt"', '"Noto Sans Thai"', '"Sarabun"', 'sans-serif'],
+          },
+          colors: {
+            pastelBg: '#FFF9F3',
+            pastelCard: '#FFFFFF',
+            peachSoft: '#FFE8DC',
+            mintSoft: '#E3F7F0',
+            lavenderSoft: '#EFEAFF',
+            butterSoft: '#FFF4C8',
+            pinkSoft: '#FFE4EE',
+            skySoft: '#E3F2FD',
+            inkDeep: '#2A2447',
+            inkMuted: '#645D80',
+          },
+          boxShadow: {
+            notebook: '0 10px 30px -8px rgba(88, 72, 145, 0.12), 0 3px 10px -2px rgba(244, 150, 120, 0.10)',
+            sticker: '0 4px 12px -2px rgba(42, 36, 71, 0.10)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* พื้นหลังสมุดโน้ตพาสเทลอบอุ่นมีจุดประบางๆ */
+    body {
+      background-color: #FFF9F3;
+      background-image: radial-gradient(#E8DEC8 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #2A2447;
+      font-family: 'Prompt', 'Noto Sans Thai', 'Sarabun', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* แถบเทปวาชิตกแต่งด้านบนการ์ดสมุดโน้ต */
+    .washi-tape {
+      background: linear-gradient(90deg, rgba(255, 209, 193, 0.88), rgba(212, 245, 233, 0.88));
+      backdrop-filter: blur(2px);
+    }
+
+    /* แอนิเมชันลอยนุ่มๆ ของน้องแมวติวเตอร์ */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float-soft {
+      animation: floatSoft 3.2s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันป๊อปตอนแปะสติกเกอร์ */
+    @keyframes popSticker {
+      0% { transform: scale(0.4) rotate(-14deg); opacity: 0; }
+      70% { transform: scale(1.12) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .sticker-pop {
+      animation: popSticker 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* แอนิเมชันโปรยไอคอนฉลองเมื่ออ่านครบเป้าหรือจบ Pomodoro */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-18px) rotate(0deg) scale(0.85);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(155px) rotate(240deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -10px;
+      pointer-events: none;
+      animation: confettiFall 1.5s ease-out forwards;
+    }
+
+    /* แอนิเมชันแจ้งเตือน Toast */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    .btn-squish {
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-squish:active {
+      transform: scale(0.96);
+    }
+
+    /* ปรับแต่งแถบเลื่อน */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6EFE4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFC5E6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B3A5D6;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-pink-200 selection:text-inkDeep">
+
+  <!-- กล่องแจ้งเตือน Toast มุมขวาล่าง -->
+  <div id="toastArea" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <!-- คอนเทนเนอร์หลักของแอป -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+    <!-- ส่วนหัวเว็บ + น้องแมวติวเตอร์ + แถบวันเริ่มอ่าน & นับถอยหลังสู่ปี 2570 -->
+    <header class="relative bg-white/95 border-2 border-peachSoft rounded-3xl p-4 sm:p-6 shadow-notebook overflow-hidden">
+      <div id="celebrationLayer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center relative z-10">
+        <!-- ฝั่งซ้าย: ป้ายสถานะ + หัวข้อ + ควบคุมวันเริ่มอ่านและการนับ -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-butterSoft text-amber-950 border border-amber-300/70">
+              <span>🎓</span> ปี 4 เทอม 2 • เตรียมตัวล่วงหน้า
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-mintSoft text-teal-900 border border-teal-300/70">
+              <span>🌸</span> เป้าหมายสอบครูผู้ช่วย ปี พ.ศ. 2570
+            </span>
+            <span id="startJourneyBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-pinkSoft text-rose-900 border border-pink-300">
+              <span>💤</span> รอเริ่มนับ — เลือกวันเริ่มอ่านแล้วกดเริ่มได้เลย!
+            </span>
+          </div>
+
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-inkDeep leading-snug">
+            สมุดตารางอ่านหนังสือเตรียมสอบครูผู้ช่วย <span class="text-rose-500">🐾</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            รีเซ็ตพร้อมเริ่มนับจากศูนย์ รอให้กดปุ่มเริ่มก่อนค่อยนับชั่วโมงและ XP พร้อมตัวเลือกครบทุกหมวดวิชา วิชาเอก เวลา ชั่วโมง สถานะการอ่าน และตัวจัดตารางอัตโนมัตินับตั้งแต่วันที่เริ่มอ่านสู่สนามสอบปี 2570
+          </p>
+
+          <!-- กล่องกำหนดวันเริ่มอ่านจริง + วิชาเอกประจำตัว + ปุ่มเริ่มอ่าน + จัดตาราง + นับถอยหลัง -->
+          <div class="bg-pastelBg/90 rounded-2xl p-3 sm:p-3.5 border border-amber-200/80 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-5">
+                <label for="startDateInput" class="block text-xs font-bold text-inkDeep mb-1">🚩 วันที่เริ่มอ่าน (Start Date)</label>
+                <input
+                  type="date"
+                  id="startDateInput"
+                  onchange="onStartDateInputChange(this.value)"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                />
+              </div>
+              <div class="sm:col-span-7">
+                <label for="userMajorSelect" class="block text-xs font-bold text-inkDeep mb-1">🎒 วิชาเอกของฉัน (ใช้เติมใน ภาค ข &amp; ภาค ค)</label>
+                <div class="flex flex-col sm:flex-row gap-1.5">
+                  <select
+                    id="userMajorSelect"
+                    onchange="onUserMajorSelectChange(this.value)"
+                    class="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-medium text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  ></select>
+                  <input
+                    type="text"
+                    id="userMajorCustomInput"
+                    oninput="onCustomMajorTextChange(this.value)"
+                    placeholder="ระบุชื่อวิชาเอกเอง..."
+                    class="hidden sm:w-44 rounded-xl border border-violet-300 bg-white px-2.5 py-1.5 text-xs text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="startReadingFromSelectedDate()"
+                class="btn-squish px-4 py-2 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold shadow-xs"
+              >
+                ▶️ เริ่มอ่านตั้งแต่วันที่เลือก
+              </button>
+              <button
+                type="button"
+                onclick="openAutoPlanModal()"
+                class="btn-squish px-4 py-2 rounded-2xl bg-gradient-to-r from-violet-600 to-pink-500 hover:from-violet-700 hover:to-pink-600 text-white text-xs sm:text-sm font-bold shadow-xs"
+              >
+                🗺️ จัดตารางจากวันเริ่มอ่าน
+              </button>
+              <button
+                type="button"
+                onclick="setStartDateToActiveDay()"
+                class="btn-squish px-2.5 py-2 rounded-2xl bg-white hover:bg-lavenderSoft text-xs font-semibold text-violet-900 border border-violet-200"
+              >
+                ใช้วันที่เลือกในปฏิทิน
+              </button>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-lavenderSoft border border-violet-200 text-xs font-semibold text-violet-950">
+                <span>⏳</span>
+                <span id="countdownDisplay">กำลังคำนวณวัน...</span>
+                <span id="targetExamDateText" class="text-[11px] font-normal text-violet-700"></span>
+              </div>
+              <button
+                type="button"
+                onclick="openTargetModal()"
+                class="btn-squish px-2.5 py-2 rounded-2xl bg-white hover:bg-lavenderSoft text-xs font-semibold text-violet-900 border border-violet-200"
+              >
+                🗓️ ปรับวันสอบเป้าหมาย
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา: การ์ดน้องแมวติวเตอร์ (Tutor Cat) แบบ Interactive -->
+        <div class="lg:col-span-5">
+          <div
+            onclick="cycleCatQuote()"
+            role="button"
+            tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cycleCatQuote();}"
+            title="จิ้มที่น้องแมวเพื่อเปลี่ยนคำคมให้กำลังใจ"
+            class="cursor-pointer bg-gradient-to-br from-peachSoft/75 via-pastelBg to-lavenderSoft/75 border-2 border-white rounded-3xl p-4 shadow-sticker flex items-center gap-3.5 hover:border-pink-200 transition"
+          >
+            <div class="relative shrink-0 animate-float-soft">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-white shadow-sm border-2 border-pink-200 flex items-center justify-center text-4xl sm:text-5xl select-none">
+                <span id="catFaceEmoji">😴</span>
+              </div>
+              <span
+                id="catAccessoryBadge"
+                class="absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-pinkSoft text-rose-900 border border-pink-300 shadow-2xs"
+              >
+                💤 รอเริ่มนับ
+              </span>
+            </div>
+
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="catMoodTitle" class="text-xs sm:text-sm font-bold text-inkDeep truncate">
+                  💤 น้องแมวพร้อมตื่นมาช่วยนับวันแล้ว!
+                </span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/80 text-rose-500 shrink-0">
+                  จิ้มคุยได้
+                </span>
+              </div>
+              <p id="catSpeechBubble" class="text-xs text-inkDeep/90 leading-relaxed bg-white/85 rounded-2xl p-2.5 border border-white">
+                ตอนนี้ยังรีเซ็ตเป็นศูนย์อยู่นะ กด "เริ่มอ่านตั้งแต่วันที่เลือก" หรือ "จัดตารางจากวันเริ่มอ่าน" เพื่อเริ่มนับได้เลยเมี๊ยว!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- แถบเครื่องมือด้านล่างของ Header -->
+      <div class="mt-4 pt-3.5 border-t border-peachSoft/80 flex flex-wrap items-center justify-between gap-2 relative z-10">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="openGuideModal()"
+            class="btn-squish px-3.5 py-2 rounded-2xl text-xs font-semibold bg-butterSoft hover:bg-amber-200/80 text-amber-950 border border-amber-300/70"
+          >
+            📖 ทริคเตรียมสอบปี 4 เทอม 2 → 2570
+          </button>
+          <button
+            type="button"
+            onclick="goToToday()"
+            class="btn-squish px-3.5 py-2 rounded-2xl text-xs font-semibold bg-mintSoft hover:bg-teal-200/70 text-teal-950 border border-teal-300/70"
+          >
+            📍 กลับสู่วันนี้
+          </button>
+          <button
+            type="button"
+            onclick="loadSamplePreviewData()"
+            class="btn-squish px-3.5 py-2 rounded-2xl text-xs font-semibold bg-skySoft hover:bg-sky-200/70 text-sky-950 border border-sky-300/70"
+          >
+            🧪 โหลดข้อมูลตัวอย่างทดสอบ
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="exportJSON()"
+            class="btn-squish px-3 py-2 rounded-2xl text-xs font-medium bg-white hover:bg-slate-50 text-inkDeep border border-slate-200"
+          >
+            ⬇️ ส่งออก JSON
+          </button>
+          <label class="btn-squish cursor-pointer px-3 py-2 rounded-2xl text-xs font-medium bg-white hover:bg-slate-50 text-inkDeep border border-slate-200">
+            ⬆️ นำเข้า JSON
+            <input type="file" id="importJsonFile" accept="application/json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="btn-squish px-3 py-2 rounded-2xl text-xs font-semibold bg-pinkSoft hover:bg-rose-200/70 text-rose-800 border border-rose-200"
+          >
+            🔄 รีเซ็ตเป็นศูนย์ / รอเริ่มใหม่
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- แถบสรุปภาพรวม & XP ความพร้อม -->
+    <section aria-label="สรุปความคืบหน้าและ XP" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-lavenderSoft shadow-sticker flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-inkMuted">XP สะสมทั้งหมด</span>
+          <span class="text-xl">🌟</span>
+        </div>
+        <div class="mt-2">
+          <div id="totalXpText" class="text-2xl sm:text-3xl font-bold text-violet-900">0 XP</div>
+          <div id="rankTitleText" class="text-xs font-semibold text-rose-500 mt-0.5">สถานะ: รอเริ่มนับ</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-mintSoft shadow-sticker flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-inkMuted">ชั่วโมงอ่านที่ทำเสร็จแล้ว</span>
+          <span class="text-xl">⏰</span>
+        </div>
+        <div class="mt-2">
+          <div id="completedHoursText" class="text-2xl sm:text-3xl font-bold text-teal-800">0.0 ชม.</div>
+          <div id="plannedHoursText" class="text-xs text-inkMuted mt-0.5">วางแผนไว้รวม: 0.0 ชม.</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-peachSoft shadow-sticker flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-inkMuted">หัวข้อที่ทำเสร็จแล้ว</span>
+          <span class="text-xl">🎀</span>
+        </div>
+        <div class="mt-2">
+          <div id="completedTasksCountText" class="text-2xl sm:text-3xl font-bold text-inkDeep">0 / 0</div>
+          <div id="completedDaysCountText" class="text-xs text-inkMuted mt-0.5">วันที่อ่านครบเป้า: 0 วัน</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-butterSoft shadow-sticker flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-inkMuted">สัดส่วนหมวดวิชาที่อ่านเสร็จ</span>
+          <span class="text-xl">📚</span>
+        </div>
+        <div id="sectorSummaryBox" class="mt-2 space-y-1 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ตัวกรองหมวดวิชา + กรองสถานะหัวข้อ + ปุ่มสลับมุมมองรายวัน / ภาพรวม 7 วัน -->
+    <section class="bg-white/95 rounded-3xl p-4 sm:p-5 border-2 border-lavenderSoft shadow-sticker space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs sm:text-sm font-bold text-inkDeep">🔎 กรองหมวดภาค:</span>
+          <button type="button" data-sector="ALL" onclick="selectSectorFilter('ALL')" class="sector-pill btn-squish px-3 py-1.5 rounded-full text-xs font-semibold border">
+            ทั้งหมด
+          </button>
+          <button type="button" data-sector="A" onclick="selectSectorFilter('A')" class="sector-pill btn-squish px-3 py-1.5 rounded-full text-xs font-semibold border">
+            ภาค ก
+          </button>
+          <button type="button" data-sector="B" onclick="selectSectorFilter('B')" class="sector-pill btn-squish px-3 py-1.5 rounded-full text-xs font-semibold border">
+            ภาค ข
+          </button>
+          <button type="button" data-sector="C" onclick="selectSectorFilter('C')" class="sector-pill btn-squish px-3 py-1.5 rounded-full text-xs font-semibold border">
+            ภาค ค
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-inkDeep">📌 สถานะ:</span>
+          <button type="button" data-status="ALL" onclick="selectStatusFilter('ALL')" class="status-pill btn-squish px-2.5 py-1 rounded-full text-xs font-semibold border">
+            ทั้งหมด
+          </button>
+          <button type="button" data-status="DONE" onclick="selectStatusFilter('DONE')" class="status-pill btn-squish px-2.5 py-1 rounded-full text-xs font-semibold border">
+            เสร็จแล้ว
+          </button>
+          <button type="button" data-status="PENDING" onclick="selectStatusFilter('PENDING')" class="status-pill btn-squish px-2.5 py-1 rounded-full text-xs font-semibold border">
+            ค้างอยู่
+          </button>
+
+          <!-- ปุ่มสลับมุมมองตารางรายวัน vs ภาพรวม 7 วัน -->
+          <div class="inline-flex items-center bg-lavenderSoft/80 p-1 rounded-2xl border border-violet-200 ml-0 sm:ml-1">
+            <button
+              type="button"
+              id="viewModeDayBtn"
+              onclick="setScheduleViewMode('day')"
+              class="btn-squish px-3 py-1 rounded-xl text-xs font-bold transition"
+            >
+              📄 รายวัน
+            </button>
+            <button
+              type="button"
+              id="viewModeWeekBtn"
+              onclick="setScheduleViewMode('week')"
+              class="btn-squish px-3 py-1 rounded-xl text-xs font-bold transition"
+            >
+              🗓️ ภาพรวม 7 วัน
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตัวเลือกวิชาย่อย -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
+          <label for="subTopicFilterSelect" class="text-xs font-medium text-inkMuted shrink-0">เจาะจงวิชาย่อย:</label>
+          <select
+            id="subTopicFilterSelect"
+            onchange="selectSubTopicFilter(this.value)"
+            class="w-full sm:max-w-lg rounded-2xl border border-slate-200 bg-pastelBg px-3 py-1.5 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+          >
+            <option value="ALL">-- ทุกวิชาย่อย --</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          onclick="resetFilters()"
+          class="text-xs font-semibold text-rose-500 hover:underline self-start sm:self-auto"
+        >
+          ล้างตัวกรองทั้งหมด
+        </button>
+      </div>
+    </section>
+
+    <!-- พื้นที่หลัก 2 คอลัมน์: ปฏิทินน่ารัก (ซ้าย) + ตารางรายวัน/รายสัปดาห์ & Pomodoro Buddy (ขวา) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- คอลัมน์ซ้าย (5 คอลัมน์): ปฏิทินน่ารักสำหรับกดเลือกวัน -->
+      <section aria-label="ปฏิทินบันทึกวันอ่านหนังสือ" class="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 border-2 border-mintSoft shadow-notebook space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="calendarHeaderMonth" class="text-lg sm:text-xl font-bold text-inkDeep">ธันวาคม พ.ศ. 2569</h2>
+            <p class="text-[11px] sm:text-xs text-inkMuted">จิ้มเลือกวันเพื่อเปิดดูตาราง สุ่มสติกเกอร์ และจดบันทึก</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="shiftMonth(-1)"
+              class="btn-squish w-9 h-9 rounded-2xl bg-lavenderSoft hover:bg-violet-200/80 text-violet-950 font-bold text-sm flex items-center justify-center"
+              aria-label="เดือนก่อนหน้า"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onclick="shiftMonth(1)"
+              class="btn-squish w-9 h-9 rounded-2xl bg-lavenderSoft hover:bg-violet-200/80 text-violet-950 font-bold text-sm flex items-center justify-center"
+              aria-label="เดือนถัดไป"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+        <!-- คำอธิบายสัญลักษณ์บนปฏิทิน -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-inkMuted bg-pastelBg rounded-2xl px-3 py-2 border border-amber-100">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> ภาค ก</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> ภาค ข</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> ภาค ค</span>
+          <span class="inline-flex items-center gap-1"><span>✨</span> มีสติกเกอร์</span>
+          <span class="inline-flex items-center gap-1"><span>📝</span> มีโน้ต</span>
+        </div>
+
+        <!-- หัววันในสัปดาห์ -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] sm:text-xs font-bold text-inkMuted">
+          <div class="text-rose-500">อา</div>
+          <div>จ</div>
+          <div>อ</div>
+          <div>พ</div>
+          <div>พฤ</div>
+          <div>ศ</div>
+          <div class="text-violet-600">ส</div>
+        </div>
+
+        <!-- ช่องวันที่ -->
+        <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </section>
+
+      <!-- คอลัมน์ขวา (7 คอลัมน์): การ์ดสมุดโน้ตตารางรายวัน/รายสัปดาห์ + สติกเกอร์/Mood + Pomodoro Buddy -->
+      <div id="scheduleWorkspace" class="lg:col-span-7 space-y-5">
+
+        <!-- การ์ดสมุดโน้ตตารางอ่านหนังสือประจำวัน -->
+        <article class="relative bg-white rounded-3xl p-4 sm:p-6 border-2 border-peachSoft shadow-notebook space-y-5">
+          <div class="washi-tape h-3.5 w-36 rounded-full mx-auto -mt-6 mb-1 shadow-2xs"></div>
+
+          <!-- ส่วนหัววันที่เลือก + ปุ่มสุ่มสติกเกอร์กำลังใจ -->
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-dashed border-amber-200 pb-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pinkSoft text-rose-800 border border-pink-200">
+                  📓 สมุดตารางประจำวัน
+                </span>
+                <span id="dayCompletionPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  รอเริ่มนับ
+                </span>
+              </div>
+              <h3 id="activeDayHeading" class="text-lg sm:text-2xl font-bold text-inkDeep">วันอังคารที่ 1 ธันวาคม พ.ศ. 2569</h3>
+              <p id="activeDaySubMeta" class="text-xs text-inkMuted">2026-12-01</p>
+            </div>
+
+            <!-- ปุ่มสุ่มสติกเกอร์กำลังใจ -->
+            <button
+              type="button"
+              onclick="randomStickerForDay()"
+              class="btn-squish inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pink-400 to-amber-400 hover:from-pink-500 hover:to-amber-500 text-white text-xs sm:text-sm font-bold shadow-sm shrink-0"
+            >
+              <span>🎲</span> สุ่มสติกเกอร์กำลังใจ
+            </button>
+          </div>
+
+          <!-- พื้นที่แสดงสติกเกอร์ที่แปะไว้ + คลังสติกเกอร์ให้เลือกแปะเองได้ -->
+          <div class="bg-pastelBg/90 rounded-2xl p-3 border border-amber-200/70 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-inkDeep">🏷️ สติกเกอร์บนหน้าสมุดวันนี้</span>
+              <button
+                type="button"
+                onclick="clearDayStickers()"
+                class="text-[11px] font-medium text-slate-500 hover:text-rose-600"
+              >
+                เก็บสติกเกอร์ออกทั้งหมด
+              </button>
+            </div>
+            <div id="dayStickerShelf" class="flex flex-wrap items-center gap-2 min-h-[36px]"></div>
+            <div class="pt-1.5 border-t border-amber-200/60 flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-inkMuted mr-1">เลือกแปะเอง:</span>
+              <div id="stickerPickerButtons" class="flex flex-wrap items-center gap-1"></div>
+            </div>
+          </div>
+
+          <!-- ตัวเลือก Mood / พลังงานประจำวัน (6 ตัวเลือก) -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-inkDeep">🌈 Mood / พลังงานของฉันวันนี้:</label>
+            <div id="moodSelectorGroup" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- หลอดพลัง XP ความคืบหน้าของวัน -->
+          <div class="bg-lavenderSoft/65 rounded-2xl p-3.5 border border-violet-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-violet-950">
+              <span id="dailyXpLabel">⚡ หลอดพลังความคืบหน้าของวัน: 0 / 0 XP</span>
+              <span id="dailyXpPercentText" class="px-2.5 py-0.5 rounded-full bg-white text-violet-800">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-violet-200 p-0.5">
+              <div
+                id="dailyXpBarFill"
+                class="h-full rounded-full bg-gradient-to-r from-pink-400 via-violet-500 to-teal-400 transition-all duration-300"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- ปุ่มลัดเพิ่มหัวข้ออ่านอย่างรวดเร็ว (Quick-Add Chips) สำหรับปี 4 เทอม 2 -->
+          <div class="bg-butterSoft/45 rounded-2xl p-3 border border-amber-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-950">⚡ ปุ่มลัดเพิ่มหัวข้ออ่านไว (ปี 4 เทอม 2)</span>
+              <span class="text-[11px] text-amber-800">จิ้มเพื่อเพิ่มลงวันนี้ทันที</span>
+            </div>
+            <div id="quickAddChipsContainer" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- โหมดสร้างตารางไว & จัดตารางต่อเนื่องจากวันเริ่มอ่าน -->
+          <div class="bg-mintSoft/55 rounded-2xl p-3.5 border border-teal-200/80 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-xs font-bold text-teal-950">🗓️ โหมดสร้างตารางไว &amp; แผนต่อเนื่องจากวันเริ่มอ่าน</span>
+              <span class="text-[11px] text-teal-800">นับ Day 1, Day 2, Day 3...</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button
+                type="button"
+                onclick="openAutoPlanModal()"
+                class="btn-squish px-3 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold text-left flex items-center gap-2 shadow-2xs"
+              >
+                <span class="text-lg">🗺️</span>
+                <div>
+                  <div>จัดตารางจากวันเริ่มอ่าน</div>
+                  <div class="text-[10px] font-normal text-violet-100">ตั้งค่าได้ครบทุกเงื่อนไข</div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onclick="generateQuickSchedule('chill_study')"
+                class="btn-squish px-3 py-2.5 rounded-2xl bg-white hover:bg-mintSoft text-teal-950 border border-teal-300 text-xs font-bold text-left flex items-center gap-2 shadow-2xs"
+              >
+                <span class="text-lg">🌿</span>
+                <div>
+                  <div>ตารางสายชิลวันเรียน</div>
+                  <div class="text-[10px] font-normal text-inkMuted">ปี 4 เทอม 2 ไม่หนักเกินไป</div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onclick="generateQuickSchedule('power_free')"
+                class="btn-squish px-3 py-2.5 rounded-2xl bg-white hover:bg-butterSoft text-inkDeep border border-amber-300 text-xs font-bold text-left flex items-center gap-2 shadow-2xs"
+              >
+                <span class="text-lg">🚀</span>
+                <div>
+                  <div>ตารางสายลุยวันว่าง</div>
+                  <div class="text-[10px] font-normal text-inkMuted">ครบ ภาค ก + ข + ค</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- ฟอร์มเพิ่ม / แก้ไขบล็อกตารางอ่านหนังสือ (ครบทุกตัวเลือก) -->
+          <form id="studyBlockForm" onsubmit="handleSaveStudyBlock(event)" class="bg-pastelBg/80 rounded-2xl p-3.5 sm:p-4 border border-amber-200/70 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h4 id="blockFormHeading" class="text-xs sm:text-sm font-bold text-inkDeep">➕ เพิ่มช่วงเวลาอ่านหนังสือ</h4>
+              <button
+                type="button"
+                id="cancelBlockEditBtn"
+                onclick="cancelEditBlock()"
+                class="hidden text-xs font-semibold text-rose-600 hover:underline"
+              >
+                ยกเลิกแก้ไข
+              </button>
+            </div>
+
+            <input type="hidden" id="editingBlockId" value="" />
+
+            <!-- แถวที่ 1: รอบเวลา + ช่วงเวลาเอง + จำนวนชั่วโมง (ปุ่มลัด + กรอกทศนิยม) -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label for="blockSlotPeriod" class="block text-[11px] font-semibold text-inkMuted mb-1">รอบเวลาอ่าน</label>
+                <select
+                  id="blockSlotPeriod"
+                  onchange="syncTimeHintFromSlot()"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                >
+                  <option value="เช้า">🌅 เช้า</option>
+                  <option value="บ่าย">☀️ บ่าย</option>
+                  <option value="เย็นหลังเลิกเรียน" selected>🌇 เย็นหลังเลิกเรียน</option>
+                  <option value="ดึก">🌙 ดึก</option>
+                  <option value="เต็มวัน">📅 เต็มวัน</option>
+                  <option value="กำหนดเวลาเอง">⏰ กำหนดเวลาเอง</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-4">
+                <label for="blockTimeLabel" class="block text-[11px] font-semibold text-inkMuted mb-1">ช่วงเวลา (เช่น 19:30 - 21:30)</label>
+                <input
+                  type="text"
+                  id="blockTimeLabel"
+                  value="19:30 - 20:30"
+                  required
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                />
+              </div>
+
+              <div class="sm:col-span-4">
+                <label for="blockHoursInput" class="block text-[11px] font-semibold text-inkMuted mb-1">จำนวนชั่วโมง (พิมพ์ทศนิยมได้)</label>
+                <input
+                  type="number"
+                  id="blockHoursInput"
+                  min="0.1"
+                  max="16"
+                  step="0.25"
+                  value="1"
+                  oninput="syncMinutesFromHoursInput()"
+                  required
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                />
+              </div>
+            </div>
+
+            <!-- ปุ่มเลือกชั่วโมงด่วน -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-inkMuted mr-1">เลือกชั่วโมงด่วน:</span>
+              <button type="button" onclick="applyPresetHours(0.5)" class="hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition">0.5 ชม.</button>
+              <button type="button" onclick="applyPresetHours(1)" class="hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition">1 ชม.</button>
+              <button type="button" onclick="applyPresetHours(1.5)" class="hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition">1.5 ชม.</button>
+              <button type="button" onclick="applyPresetHours(2)" class="hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition">2 ชม.</button>
+              <button type="button" onclick="applyPresetHours(2.5)" class="hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition">2.5 ชม.</button>
+              <button type="button" onclick="applyPresetHours(3)" class="hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition">3 ชม.</button>
+              <button type="button" onclick="applyPresetHours(4)" class="hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition">4 ชม.</button>
+              <span id="blockMinutesHelper" class="text-[11px] text-inkMuted ml-auto">(60 นาที)</span>
+            </div>
+
+            <!-- แถวที่ 2: หมวดภาค + วิชาย่อย + สถานะหัวข้อ -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label for="blockSectorSelect" class="block text-[11px] font-semibold text-inkMuted mb-1">หมวดภาคสอบครูผู้ช่วย</label>
+                <select
+                  id="blockSectorSelect"
+                  onchange="populateBlockSubTopics()"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                >
+                  <option value="A">ภาค ก: ความรู้ความสามารถทั่วไป</option>
+                  <option value="B">ภาค ข: มาตรฐานความรู้และประสบการณ์วิชาชีพ</option>
+                  <option value="C">ภาค ค: ความเหมาะสมกับตำแหน่งวิชาชีพครู</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-5">
+                <label for="blockSubTopicSelect" class="block text-[11px] font-semibold text-inkMuted mb-1">วิชาย่อย / หัวข้อ</label>
+                <select
+                  id="blockSubTopicSelect"
+                  onchange="onBlockSubTopicChange()"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                ></select>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="blockStatusSelect" class="block text-[11px] font-semibold text-inkMuted mb-1">สถานะหัวข้อ</label>
+                <select
+                  id="blockStatusSelect"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+                >
+                  <option value="not_started">⏳ ยังไม่ได้เริ่ม</option>
+                  <option value="in_progress">📖 กำลังอ่าน</option>
+                  <option value="review">🔁 ทบทวนซ้ำ</option>
+                  <option value="completed">✅ เสร็จแล้ว</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- ช่องกำหนดเองเมื่อเลือก "พิมพ์ระบุหัวข้อ/วิชาเอง (Custom)" -->
+            <div id="customSubTopicBox" class="hidden">
+              <label for="blockCustomSubTopicInput" class="block text-[11px] font-semibold text-violet-900 mb-1">
+                ✍️ พิมพ์ระบุชื่อวิชา / หัวข้อกำหนดเอง (Custom)
+              </label>
+              <input
+                type="text"
+                id="blockCustomSubTopicInput"
+                placeholder="เช่น กฎหมายว่าด้วยการศึกษาปฐมวัย หรือ เตรียมตอบสัมภาษณ์ผู้บริหาร"
+                class="w-full rounded-xl border border-violet-300 bg-white px-3 py-2 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+              />
+            </div>
+
+            <div>
+              <label for="blockTopicNote" class="block text-[11px] font-semibold text-inkMuted mb-1">รายละเอียดหัวข้อที่อ่าน / เป้าหมายย่อย</label>
+              <input
+                type="text"
+                id="blockTopicNote"
+                placeholder="เช่น สรุป พ.ร.บ. ระเบียบข้าราชการครูฯ หรือทำแบบฝึกหัดอนุกรม 20 ข้อ"
+                required
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+              />
+            </div>
+
+            <button
+              type="submit"
+              id="submitBlockBtn"
+              class="btn-squish w-full py-2.5 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm"
+            >
+              ✨ บันทึกลงตารางวันนี้
+            </button>
+          </form>
+
+          <!-- พื้นที่แสดงรายการตารางอ่านหนังสือ -->
+          <div id="scheduleContentArea" class="space-y-3"></div>
+
+          <!-- สมุดโน้ตสรุปสั้นๆ & สิ่งที่ต้องทบทวนซ้ำ -->
+          <div class="pt-4 border-t border-dashed border-amber-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="reflectionNotebook" class="text-xs sm:text-sm font-bold text-inkDeep">
+                📒 สมุดโน้ตสรุปสั้นๆ &amp; สิ่งที่ต้องทบทวนซ้ำ
+              </label>
+              <span class="text-[11px] text-teal-700 font-semibold">เซฟอัตโนมัติ</span>
+            </div>
+            <textarea
+              id="reflectionNotebook"
+              rows="3"
+              oninput="updateDayReflection(this.value)"
+              placeholder="จดจุดที่ยังไม่แม่น สูตร/มาตราสำคัญ หรือสิ่งที่อยากกลับมาทบทวนซ้ำในวันถัดไป..."
+              class="w-full rounded-2xl border border-amber-200 bg-butterSoft/35 p-3 text-xs sm:text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-teal-400"
+            ></textarea>
+          </div>
+        </article>
+
+        <!-- Pomodoro Buddy (เลือกโหมดได้หลายแบบ + กำหนดเอง + เปิด/ปิดเสียง) -->
+        <section aria-label="Pomodoro Buddy จับเวลาอ่านหนังสือ" class="bg-gradient-to-br from-violet-900 via-indigo-900 to-teal-900 text-white rounded-3xl p-5 sm:p-6 shadow-notebook space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🍅</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold">Pomodoro Buddy</h3>
+                <p class="text-[11px] sm:text-xs text-violet-200">จับเวลาอ่านพร้อมเสียงแจ้งเตือนนุ่มๆ จบช่วงโฟกัสรับ +25 XP</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1 bg-white/10 p-1 rounded-2xl text-xs">
+              <button type="button" id="preset25_5" onclick="choosePomodoroPreset(25, 5, '25_5')" class="pomo-preset-btn px-2.5 py-1 rounded-xl transition">25/5</button>
+              <button type="button" id="preset50_10" onclick="choosePomodoroPreset(50, 10, '50_10')" class="pomo-preset-btn px-2.5 py-1 rounded-xl transition">50/10</button>
+              <button type="button" id="preset45_15" onclick="choosePomodoroPreset(45, 15, '45_15')" class="pomo-preset-btn px-2.5 py-1 rounded-xl transition">45/15</button>
+              <button type="button" id="preset30_5" onclick="choosePomodoroPreset(30, 5, '30_5')" class="pomo-preset-btn px-2.5 py-1 rounded-xl transition">30/5</button>
+              <button type="button" id="presetCustom" onclick="toggleCustomPomodoroBox()" class="pomo-preset-btn px-2.5 py-1 rounded-xl transition">กำหนดเอง</button>
+            </div>
+          </div>
+
+          <!-- ช่องกำหนดนาทีโฟกัสและพักเบรกเอง -->
+          <div id="customPomodoroBox" class="hidden bg-white/10 rounded-2xl p-3 border border-white/15 flex flex-wrap items-center gap-3 text-xs">
+            <label class="flex items-center gap-1.5">
+              <span>โฟกัส (นาที):</span>
+              <input type="number" id="customPomoWorkMin" min="1" max="180" value="40" class="w-16 rounded-xl bg-white text-inkDeep px-2 py-1 font-bold" />
+            </label>
+            <label class="flex items-center gap-1.5">
+              <span>พักเบรก (นาที):</span>
+              <input type="number" id="customPomoBreakMin" min="1" max="60" value="10" class="w-16 rounded-xl bg-white text-inkDeep px-2 py-1 font-bold" />
+            </label>
+            <button type="button" onclick="applyCustomPomodoroMinutes()" class="btn-squish px-3 py-1 rounded-xl bg-amber-300 text-inkDeep font-bold">
+              ใช้เวลานี้
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-7">
+              <label for="pomodoroTaskSelect" class="block text-[11px] text-violet-200 mb-1">เลือกหัวข้อของวันที่เลือก (ไม่บังคับ):</label>
+              <select
+                id="pomodoroTaskSelect"
+                class="w-full rounded-2xl bg-white/10 border border-white/20 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-300"
+              >
+                <option value="" class="text-slate-900">-- โฟกัสทั่วไป --</option>
+              </select>
+            </div>
+            <div class="sm:col-span-5 text-center sm:text-right">
+              <div id="pomodoroStatusText" class="text-xs font-bold text-amber-300">พร้อมโฟกัสอ่านหนังสือ</div>
+              <div id="pomodoroClockText" class="text-4xl sm:text-5xl font-bold tracking-wider tabular-nums">25:00</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+            <button
+              type="button"
+              id="pomodoroToggleBtn"
+              onclick="togglePomodoroTimer()"
+              class="btn-squish px-5 py-2.5 rounded-2xl bg-teal-400 hover:bg-teal-300 text-inkDeep font-bold text-xs sm:text-sm shadow"
+            >
+              ▶ เริ่มจับเวลา
+            </button>
+            <button
+              type="button"
+              onclick="resetPomodoroTimer()"
+              class="btn-squish px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm"
+            >
+              ↺ รีเซ็ต
+            </button>
+            <button
+              type="button"
+              id="pomoSoundToggleBtn"
+              onclick="togglePomodoroSound()"
+              class="btn-squish px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs"
+            >
+              🔊 เสียงแจ้งเตือน: เปิด
+            </button>
+            <button
+              type="button"
+              onclick="playSoftChime(true)"
+              class="btn-squish px-3.5 py-2.5 rounded-2xl bg-pink-400/20 hover:bg-pink-400/30 text-pink-200 border border-pink-300/30 font-semibold text-xs"
+            >
+              🔔 ทดลองเสียงนุ่มๆ
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดัลคู่มือทริคเตรียมสอบปี 4 เทอม 2 -> ปี 2570 -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-inkDeep/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-2 border-peachSoft space-y-4 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-xl font-bold text-inkDeep">📖 ทริคอ่านหนังสือช่วงปี 4 เทอม 2 สู่สอบปี 2570</h3>
+        <button type="button" onclick="closeGuideModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-inkDeep leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-butterSoft/60 border border-amber-200">
+          <strong>1. ไม่ต้องอ่านหนักจนหมดแรง:</strong> ช่วงปี 4 เทอม 2 มีทั้งวิชาเรียน งานกลุ่ม โปรเจกต์ และเตรียมจบ ใช้โหมด <em>"ปี 4 เทอม 2 สายประคองตัวไม่กระทบเรียน"</em> หรือ <em>"ตารางสายชิลวันเรียน"</em> วันละ 0.5–1.5 ชม. แล้วค่อยเพิ่มเวลาในวันหยุดหรือหลังปิดเทอม
+        </div>
+        <div class="p-3.5 rounded-2xl bg-lavenderSoft/60 border border-violet-200">
+          <strong>2. เก็บทีละหมวดให้คุ้นตา:</strong> เริ่มปูพื้นฐาน <strong>ภาค ก</strong> (คิดวิเคราะห์ กฎหมาย ภาษาไทย/อังกฤษ) และเชื่อมโยง <strong>ภาค ข</strong> (หลักสูตร จิตวิทยา การวัดผล วิจัย จรรยาบรรณ คุ้มครองเด็ก และวิชาเอกของตัวเอง)
+        </div>
+        <div class="p-3.5 rounded-2xl bg-mintSoft/60 border border-teal-200">
+          <strong>3. สะสมแต้ม ภาค ค ตั้งแต่วันนี้:</strong> รวบรวมเกียรติบัตร รูปกิจกรรมจิตอาสา/ฝึกสอน เตรียมแฟ้มสะสมผลงาน (Portfolio) และซ้อมสอนสาธิตไว้ล่วงหน้า จะได้สบายขึ้นมากตอนใกล้สอบปี 2570
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeGuideModal()" class="btn-squish px-5 py-2 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold">
+          รับทราบ เมี๊ยว~
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดัลตั้งวันสอบเป้าหมายปี 2570 -->
+  <div id="targetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-inkDeep/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-lavenderSoft space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-inkDeep">🗓️ ตั้งวันเป้าหมายสอบปี พ.ศ. 2570</h3>
+        <button type="button" onclick="closeTargetModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-inkMuted">
+        ค่าเริ่มต้นตั้งไว้เป็นวันที่ 15 มิถุนายน พ.ศ. 2570 (2027-06-15) คุณสามารถเปลี่ยนเป็นวันที่ต้องการได้ตามสะดวก
+      </p>
+      <input
+        type="date"
+        id="targetExamDateInput"
+        class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-sm text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+      />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeTargetModal()" class="btn-squish px-4 py-2 rounded-2xl bg-slate-100 text-xs sm:text-sm font-semibold">ยกเลิก</button>
+        <button type="button" onclick="saveTargetExamDate()" class="btn-squish px-4 py-2 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold">บันทึกวันเป้าหมาย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดัลยืนยันรีเซ็ตข้อมูลเป็นศูนย์ -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-inkDeep/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-pinkSoft space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-rose-700">🔄 รีเซ็ตเป็นศูนย์ / รอเริ่มใหม่?</h3>
+        <button type="button" onclick="closeResetModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+        ระบบจะล้างชั่วโมงสะสม วันที่เสร็จ XP ตารางอ่าน และบันทึกย่อทั้งหมดกลับเป็น <strong>0</strong> และเข้าสู่สถานะ <strong>"รอเริ่มนับ"</strong> จนกว่าคุณจะกดเริ่มหรือจัดตารางใหม่
+      </p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeResetModal()" class="btn-squish px-4 py-2 rounded-2xl bg-slate-100 text-xs sm:text-sm font-semibold">ยกเลิก</button>
+        <button type="button" onclick="performResetToZero()" class="btn-squish px-4 py-2 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold">รีเซ็ตเป็นศูนย์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดัลตัวสร้างตารางอัตโนมัติแบบละเอียด (Smart Roadmap Generator) -->
+  <div id="autoPlanModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-inkDeep/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-2 border-lavenderSoft space-y-4 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-xl font-bold text-inkDeep">🗺️ ตัวสร้างตารางอัตโนมัติ (นับจากวันที่เริ่มอ่าน)</h3>
+        <button type="button" onclick="closeAutoPlanModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs sm:text-sm text-inkDeep">
+        <!-- วันที่เริ่มอ่าน + จำนวนวันที่จัดตาราง -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label for="planStartDateInput" class="block text-xs font-bold text-inkDeep mb-1">วันที่เริ่มอ่าน (Day 1)</label>
+            <input
+              type="date"
+              id="planStartDateInput"
+              class="w-full rounded-2xl border border-slate-200 bg-pastelBg px-3 py-2 text-xs sm:text-sm font-semibold"
+            />
+          </div>
+
+          <div class="sm:col-span-6">
+            <label for="planDaysPresetSelect" class="block text-xs font-bold text-inkDeep mb-1">จำนวนวันที่จัดตาราง</label>
+            <select
+              id="planDaysPresetSelect"
+              onchange="onPlanDaysPresetChange()"
+              class="w-full rounded-2xl border border-slate-200 bg-pastelBg px-3 py-2 text-xs sm:text-sm font-semibold"
+            >
+              <option value="7">7 วัน</option>
+              <option value="14">14 วัน</option>
+              <option value="21">21 วัน</option>
+              <option value="30" selected>30 วัน</option>
+              <option value="60">60 วัน</option>
+              <option value="90">90 วัน</option>
+              <option value="custom">กำหนดเอง...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="planCustomDaysBox" class="hidden">
+          <label for="planCustomDaysInput" class="block text-xs font-bold text-violet-900 mb-1">ระบุจำนวนวันต่อเนื่องเอง (1 - 180 วัน)</label>
+          <input
+            type="number"
+            id="planCustomDaysInput"
+            min="1"
+            max="180"
+            value="45"
+            class="w-full rounded-2xl border border-violet-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold"
+          />
+        </div>
+
+        <!-- โหมดความหนักเบา -->
+        <div>
+          <label for="planIntensityModeSelect" class="block text-xs font-bold text-inkDeep mb-1">โหมดความหนักเบาต่อวัน</label>
+          <select
+            id="planIntensityModeSelect"
+            onchange="onPlanIntensityChange()"
+            class="w-full rounded-2xl border border-slate-200 bg-pastelBg px-3 py-2.5 text-xs sm:text-sm font-medium text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+          >
+            <option value="term4_light">🌿 ปี 4 เทอม 2 สายประคองตัวไม่กระทบเรียน</option>
+            <option value="weekend_break">☀️ วันเสาร์-อาทิตย์ &amp; วันว่าง</option>
+            <option value="intensive">🔥 สายเข้มข้นเตรียมตัวเต็มที่</option>
+            <option value="custom_hours">⚙️ กำหนดชั่วโมงต่อวันเอง</option>
+          </select>
+        </div>
+
+        <div id="planCustomHoursBox" class="hidden">
+          <label for="planCustomHoursPerDay" class="block text-xs font-bold text-violet-900 mb-1">
+            จำนวนชั่วโมงอ่านต่อวันเอง (เช่น 1.5, 2, 3.5 ชม.)
+          </label>
+          <input
+            type="number"
+            id="planCustomHoursPerDay"
+            min="0.25"
+            max="12"
+            step="0.25"
+            value="2"
+            class="w-full rounded-2xl border border-violet-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold"
+          />
+        </div>
+
+        <!-- โฟกัสภาคเริ่มต้น + วิชาเอกที่ใช้ในแผน -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="planFocusSelect" class="block text-xs font-bold text-inkDeep mb-1">โฟกัสภาคเริ่มต้น</label>
+            <select
+              id="planFocusSelect"
+              class="w-full rounded-2xl border border-slate-200 bg-pastelBg px-3 py-2 text-xs sm:text-sm font-medium"
+            >
+              <option value="balanced">⚖️ สมดุล ก-ข-ค</option>
+              <option value="focus_a">📘 เน้น ภาค ก ก่อน</option>
+              <option value="focus_b_major">📗 เน้น ภาค ข &amp; วิชาเอก ก่อน</option>
+              <option value="review_practice">🔁 เน้นทบทวน &amp; ทำโจทย์</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="planMajorDisplay" class="block text-xs font-bold text-inkDeep mb-1">วิชาเอกที่นำไปใช้ในตาราง</label>
+            <input
+              type="text"
+              id="planMajorDisplay"
+              readonly
+              class="w-full rounded-2xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs sm:text-sm font-semibold text-inkDeep"
+            />
+          </div>
+        </div>
+
+        <!-- พฤติกรรมการเขียนทับวันที่มีข้อมูลอยู่แล้ว -->
+        <div>
+          <label for="planOverwriteModeSelect" class="block text-xs font-bold text-inkDeep mb-1">พฤติกรรมการเขียนทับวันที่มีข้อมูลอยู่แล้ว</label>
+          <select
+            id="planOverwriteModeSelect"
+            class="w-full rounded-2xl border border-slate-200 bg-pastelBg px-3 py-2.5 text-xs sm:text-sm font-medium text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+          >
+            <option value="empty_only">🌱 เขียนทับเฉพาะวันที่ยังว่าง</option>
+            <option value="overwrite_all" selected>♻️ เขียนทับทั้งหมดในช่วงที่เลือก</option>
+            <option value="append">➕ เพิ่มต่อท้ายรายการเดิม</option>
+          </select>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-lavenderSoft/60 border border-violet-200 text-xs text-violet-950 space-y-1">
+          <div class="font-bold">📌 ลำดับขั้น Roadmap ที่ระบบสร้างให้:</div>
+          <p>• <strong>Day 1–7:</strong> กฎหมายการศึกษา &amp; ระเบียบสำนักนายกฯ + ทักษะภาษาไทย/คณิต-วิเคราะห์/ภาษาอังกฤษ</p>
+          <p>• <strong>Day 8–14:</strong> กฎหมายข้าราชการครูฯ + หลักสูตร จิตวิทยา การวัดผล วิจัย และจรรยาบรรณวิชาชีพครู</p>
+          <p>• <strong>Day 15–21:</strong> คุ้มครองเด็ก/สวัสดิการ + วิชาเอกเฉพาะ/ซ้อมสอนสาธิต/Portfolio + ทบทวนโจทย์</p>
+          <p>• <strong>Day 22+:</strong> วนรอบทบทวนเนื้อหาหลัก + ทำข้อสอบจำลอง &amp; เตรียม ภาค ค (ปรับชั่วโมงตามโหมดและวันหยุด)</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAutoPlanModal()" class="btn-squish px-4 py-2 rounded-2xl bg-slate-100 text-xs sm:text-sm font-semibold">ยกเลิก</button>
+        <button type="button" onclick="applyRoadmapFromStartDate()" class="btn-squish px-5 py-2 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow">
+          ✨ สร้างตารางและเริ่มนับ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. หมวดวิชาสอบครูผู้ช่วย (ภาค ก / ภาค ข / ภาค ค) วิชาเอก สติกเกอร์ Mood และคำคมแมว
+    // =========================================================================
+    const CUSTOM_SUBTOPIC_VALUE = '__CUSTOM__';
+
+    const MAJOR_OPTIONS = [
+      'วิชาเอกคณิตศาสตร์',
+      'วิชาเอกภาษาอังกฤษ',
+      'วิชาเอกปฐมวัย',
+      'วิชาเอกวิทยาศาสตร์',
+      'วิชาเอกคอมพิวเตอร์',
+      'วิชาเอกภาษาไทย',
+      'วิชาเอกสังคมศึกษา',
+      'วิชาเอกพลศึกษา',
+      'วิชาเอกศิลปศึกษา',
+      'วิชาเอกดนตรีศึกษา',
+      'วิชาเอกการประถมศึกษา',
+      'วิชาเอกจิตวิทยาและการแนะแนว',
+      '__CUSTOM_MAJOR__',
+    ];
+
+    const SECTORS = {
+      A: {
+        code: 'A',
+        tag: 'ภาค ก',
+        fullName: 'ภาค ก: ความรู้ความสามารถทั่วไป',
+        dotClass: 'bg-violet-500',
+        pillClass: 'bg-lavenderSoft text-violet-950 border-violet-200',
+        topics: [
+          'กฎหมายการศึกษา & ระเบียบสำนักนายกรัฐมนตรี',
+          'กฎหมายข้าราชการครูและบุคลากรทางการศึกษา',
+          'ความสามารถในการคิดวิเคราะห์ (คณิตศาสตร์ & ตรรกะ)',
+          'ภาษาไทย',
+          'ภาษาอังกฤษ',
+          'สมรรถนะทางดิจิทัล & ความรู้ทั่วไป',
+        ],
+      },
+      B: {
+        code: 'B',
+        tag: 'ภาค ข',
+        fullName: 'ภาค ข: มาตรฐานความรู้และประสบการณ์วิชาชีพ',
+        dotClass: 'bg-teal-500',
+        pillClass: 'bg-mintSoft text-teal-950 border-teal-200',
+        topics: [
+          'หลักสูตรและการพัฒนาหลักสูตร',
+          'การจัดการเรียนรู้ & จิตวิทยาการศึกษา',
+          'การวัดและประเมินผลการศึกษา',
+          'การวิจัยทางการศึกษา',
+          'จรรยาบรรณวิชาชีพครู & คุณธรรม',
+          'การคุ้มครองเด็ก & สวัสดิการผู้เรียน',
+          'วิชาเอกเฉพาะ',
+        ],
+      },
+      C: {
+        code: 'C',
+        tag: 'ภาค ค',
+        fullName: 'ภาค ค: ความเหมาะสมกับตำแหน่งวิชาชีพครู',
+        dotClass: 'bg-amber-400',
+        pillClass: 'bg-butterSoft text-amber-950 border-amber-300',
+        topics: [
+          'การเตรียมแฟ้มสะสมผลงาน (Portfolio) & เอกสารสำคัญ',
+          'การซ้อมสอนสาธิต & การจัดการชั้นเรียน',
+          'การเตรียมตอบคำถามสัมภาษณ์ & บุคลิกภาพ',
+        ],
+      },
+    };
+
+    const QUICK_ADD_CHIPS = [
+      {
+        label: '⚖️ กฎหมายการศึกษา 0.5 ชม.',
+        period: 'เย็นหลังเลิกเรียน',
+        timeLabel: '19:30 - 20:00',
+        minutes: 30,
+        sector: 'A',
+        subTopic: 'กฎหมายการศึกษา & ระเบียบสำนักนายกรัฐมนตรี',
+        note: 'อ่านสรุปกฎหมายการศึกษาสั้นๆ หลังเลิกเรียน',
+      },
+      {
+        label: '🧠 คิดวิเคราะห์ 1 ชม.',
+        period: 'เย็นหลังเลิกเรียน',
+        timeLabel: '20:00 - 21:00',
+        minutes: 60,
+        sector: 'A',
+        subTopic: 'ความสามารถในการคิดวิเคราะห์ (คณิตศาสตร์ & ตรรกะ)',
+        note: 'ฝึกทำโจทย์อนุกรม เหตุผล และเงื่อนไขสัญลักษณ์',
+      },
+      {
+        label: '📚 วิชาเอก 1.5 ชม.',
+        period: 'บ่าย',
+        timeLabel: '13:30 - 15:00',
+        minutes: 90,
+        sector: 'B',
+        subTopic: 'วิชาเอกเฉพาะ',
+        note: 'ทบทวนเนื้อหาวิชาเอกและสรุปประเด็นสำคัญ',
+      },
+      {
+        label: '🔁 ทบทวนซ้ำ 0.5 ชม.',
+        period: 'ดึก',
+        timeLabel: '21:00 - 21:30',
+        minutes: 30,
+        sector: 'B',
+        subTopic: 'การวัดและประเมินผลการศึกษา',
+        note: 'ทบทวนซ้ำหัวข้อที่ยังจำไม่แม่นก่อนนอน',
+      },
+      {
+        label: '📂 Portfolio / สอนสาธิต 1 ชม.',
+        period: 'เย็นหลังเลิกเรียน',
+        timeLabel: '18:30 - 19:30',
+        minutes: 60,
+        sector: 'C',
+        subTopic: 'การเตรียมแฟ้มสะสมผลงาน (Portfolio) & เอกสารสำคัญ',
+        note: 'เตรียมแฟ้มสะสมผลงานและซ้อมลำดับการสอนสาธิต',
+      },
+    ];
+
+    const MOOD_OPTIONS = [
+      { id: 'brain_boost', emoji: '🧠', label: 'สมองแล่นพร้อมลุย', badgeClass: 'bg-mintSoft text-teal-950 border-teal-300' },
+      { id: 'sleepy_coffee', emoji: '🧋', label: 'ง่วงนิดหน่อยขอชานม/กาแฟ', badgeClass: 'bg-butterSoft text-amber-950 border-amber-300' },
+      { id: 'heavy_term', emoji: '🎒', label: 'เรียนหนักแต่ยังไหว', badgeClass: 'bg-lavenderSoft text-violet-950 border-violet-300' },
+      { id: 'need_hug', emoji: '🧸', label: 'ต้องการกำลังใจ', badgeClass: 'bg-pinkSoft text-rose-900 border-pink-300' },
+      { id: 'calm_focus', emoji: '🍃', label: 'สงบนิ่งมีสมาธิ', badgeClass: 'bg-skySoft text-sky-950 border-sky-300' },
+      { id: 'super_ready', emoji: '🚀', label: 'ไฟลุกพร้อมสอบ 2570', badgeClass: 'bg-amber-100 text-amber-950 border-amber-400' },
+    ];
+
+    const STICKER_POOL = [
+      { emoji: '🧋', label: 'ชาไข่มุกเติมพลัง' },
+      { emoji: '🌟', label: 'ดาวประกาย' },
+      { emoji: '🖍️', label: 'ปากกาไฮไลต์' },
+      { emoji: '💖', label: 'หัวใจกำลังใจ' },
+      { emoji: '🏆', label: 'ถ้วยรางวัลว่าที่ครู' },
+      { emoji: '🍓', label: 'สตรอว์เบอร์รีหวานๆ' },
+      { emoji: '🍀', label: 'ใบโคลเวอร์นำโชค' },
+      { emoji: '🎀', label: 'โบว์น่ารัก' },
+    ];
+
+    const CAT_QUOTES = [
+      'สวัสดีว่าที่ข้าราชการครูคนเก่ง! อยู่ปี 4 เทอม 2 อ่านวันละนิดก็เก่งขึ้นทุกวันแล้ว เมี๊ยว~',
+      'ไม่ต้องรีบวิ่งแซงใครนะ ค่อย ๆ เดินไปพร้อมกัน สนามสอบปี 2570 รอเราอยู่!',
+      'วันนี้เหนื่อยจากวิชาเรียนหรือโปรเจกต์ไหม? แค่เปิดสมุดอ่าน 25 นาทีก็ถือว่าชนะใจตัวเองแล้ว!',
+      'ทุกหัวข้อที่เสร็จ คืออิฐอีกก้อนที่สร้างความมั่นใจให้เธอในห้องสอบ เมี๊ยว!',
+      'อย่าลืมดื่มน้ำ ยืดเส้นยืดสาย และยิ้มให้ตัวเองบ่อยๆ นะ ครูผู้ช่วยคนเก่ง!',
+    ];
+
+    const SLOT_DEFAULT_TIMES = {
+      'เช้า': '09:00 - 10:00',
+      'บ่าย': '13:30 - 14:30',
+      'เย็นหลังเลิกเรียน': '19:30 - 20:30',
+      'ดึก': '21:00 - 22:00',
+      'เต็มวัน': '09:00 - 16:00',
+      'กำหนดเวลาเอง': '20:00 - 21:00',
+    };
+
+    const STATUS_META = {
+      not_started: { label: '⏳ ยังไม่ได้เริ่ม', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+      in_progress: { label: '📖 กำลังอ่าน', badgeClass: 'bg-skySoft text-sky-900 border-sky-200' },
+      review: { label: '🔁 ทบทวนซ้ำ', badgeClass: 'bg-butterSoft text-amber-950 border-amber-300' },
+      completed: { label: '✅ เสร็จแล้ว', badgeClass: 'bg-mintSoft text-teal-900 border-teal-300' },
+    };
+
+    const STORAGE_KEY = 'cute_tutor_cat_planner_2570_ultimate_v1';
+
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
+    ];
+
+    const THAI_WEEKDAYS = [
+      'วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์',
+    ];
+
+    // =========================================================================
+    // 2. ฟังก์ชันจัดการวันที่และสตริงพื้นฐาน
+    // =========================================================================
+    function toDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function fromDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function addDaysKey(key, delta) {
+      const dt = fromDateKey(key);
+      dt.setDate(dt.getDate() + delta);
+      return toDateKey(dt);
+    }
+
+    function diffCalendarDays(startKey, targetKey) {
+      const a = fromDateKey(startKey);
+      const b = fromDateKey(targetKey);
+      a.setHours(0, 0, 0, 0);
+      b.setHours(0, 0, 0, 0);
+      return Math.round((b.getTime() - a.getTime()) / 86400000);
+    }
+
+    function formatThaiDateLong(key) {
+      const dt = fromDateKey(key);
+      return `${THAI_WEEKDAYS[dt.getDay()]}ที่ ${dt.getDate()} ${THAI_MONTHS[dt.getMonth()]} พ.ศ. ${dt.getFullYear() + 543}`;
+    }
+
+    function formatThaiDateCompact(key) {
+      const dt = fromDateKey(key);
+      return `${dt.getDate()} ${THAI_MONTHS[dt.getMonth()].slice(0, 3)}. ${dt.getFullYear() + 543}`;
+    }
+
+    function uid() {
+      return 'blk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 3. สถานะเริ่มต้นแบบรีเซ็ตเป็นศูนย์ รอให้กดเริ่ม (Reset-First)
+    // =========================================================================
+    function createEmptyResetState(keepStartDate = null, keepMajor = 'วิชาเอกคณิตศาสตร์', keepCustomMajor = '') {
+      const todayKey = toDateKey(new Date());
+      return {
+        targetExamDate: '2027-06-15',
+        startDate: keepStartDate || todayKey,
+        hasStarted: false,
+        userMajorPreset: keepMajor,
+        userMajorCustom: keepCustomMajor,
+        planMode: 'term4_light',
+        planFocus: 'balanced',
+        planOverwriteMode: 'overwrite_all',
+        bonusXp: 0,
+        pomoSoundEnabled: true,
+        days: {},
+      };
+    }
+
+    function getEffectiveMajorLabel() {
+      if (state.userMajorPreset === '__CUSTOM_MAJOR__') {
+        const custom = (state.userMajorCustom || '').trim();
+        return custom || 'วิชาเอกของฉัน';
+      }
+      return state.userMajorPreset || 'วิชาเอกคณิตศาสตร์';
+    }
+
+    function resolveDisplaySubTopic(block) {
+      if (block.subTopic === 'วิชาเอกเฉพาะ') {
+        return `${getEffectiveMajorLabel()}`;
+      }
+      return block.subTopic || 'หัวข้อทั่วไป';
+    }
+
+    function isBlockCompleted(block) {
+      return block.status === 'completed' || Boolean(block.completed);
+    }
+
+    // =========================================================================
+    // 4. สถานะแอปและการบันทึก localStorage
+    // =========================================================================
+    let state = null;
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth();
+    let activeDateKey = toDateKey(new Date());
+    let scheduleViewMode = 'day'; // 'day' | 'week'
+
+    let filterSector = 'ALL'; // 'ALL' | 'A' | 'B' | 'C'
+    let filterStatus = 'ALL'; // 'ALL' | 'DONE' | 'PENDING'
+    let filterSubTopic = 'ALL';
+
+    let catQuoteIndex = 0;
+
+    // สถานะ Pomodoro Buddy
+    let pomoPresetKey = '25_5';
+    let pomoWorkMin = 25;
+    let pomoBreakMin = 5;
+    let pomoPhase = 'work'; // 'work' | 'break'
+    let pomoSecLeft = 25 * 60;
+    let pomoTimerId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const init = createEmptyResetState();
+          persistState(init);
+          return init;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || typeof parsed.days !== 'object') {
+          throw new Error('Invalid state structure');
+        }
+        return {
+          targetExamDate: parsed.targetExamDate || '2027-06-15',
+          startDate: parsed.startDate || toDateKey(new Date()),
+          hasStarted: Boolean(parsed.hasStarted),
+          userMajorPreset: parsed.userMajorPreset || 'วิชาเอกคณิตศาสตร์',
+          userMajorCustom: parsed.userMajorCustom || '',
+          planMode: parsed.planMode || 'term4_light',
+          planFocus: parsed.planFocus || 'balanced',
+          planOverwriteMode: parsed.planOverwriteMode || 'overwrite_all',
+          bonusXp: Number(parsed.bonusXp) || 0,
+          pomoSoundEnabled: parsed.pomoSoundEnabled !== false,
+          days: parsed.days,
+        };
+      } catch (err) {
+        console.error('โหลดข้อมูลไม่สำเร็จ:', err);
+        showToast('รีเซ็ตเป็นสถานะพร้อมเริ่มนับเรียบร้อยแล้ว', 'warn');
+        const fallback = createEmptyResetState();
+        persistState(fallback);
+        return fallback;
+      }
+    }
+
+    function persistState(targetObj = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(targetObj));
+      } catch (err) {
+        console.error('บันทึกข้อมูลลง localStorage ไม่สำเร็จ:', err);
+        showToast('ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้', 'error');
+      }
+    }
+
+    function ensureDay(key) {
+      if (!state.days[key]) {
+        state.days[key] = {
+          mood: 'brain_boost',
+          stickers: [],
+          reflection: '',
+          blocks: [],
+        };
+      } else {
+        if (!Array.isArray(state.days[key].blocks)) state.days[key].blocks = [];
+        if (!Array.isArray(state.days[key].stickers)) state.days[key].stickers = [];
+        if (typeof state.days[key].reflection !== 'string') state.days[key].reflection = '';
+        if (!state.days[key].mood) state.days[key].mood = 'brain_boost';
+        state.days[key].blocks.forEach((b) => {
+          if (!b.status) {
+            b.status = b.completed ? 'completed' : 'not_started';
+          }
+          b.completed = b.status === 'completed';
+        });
+      }
+      return state.days[key];
+    }
+
+    // =========================================================================
+    // 5. แจ้งเตือน Toast, เสียงระฆังนุ่มๆ (Web Audio API) และเอฟเฟกต์ฉลอง
+    // =========================================================================
+    function showToast(msg, kind = 'info') {
+      const area = document.getElementById('toastArea');
+      if (!area) return;
+
+      const styles = {
+        success: 'bg-teal-900 text-white border-teal-300',
+        warn: 'bg-amber-900 text-amber-50 border-amber-300',
+        error: 'bg-rose-900 text-white border-rose-300',
+        info: 'bg-inkDeep text-white border-pink-300',
+      };
+
+      const el = document.createElement('div');
+      el.className = `toast-anim pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl border-l-4 ${styles[kind] || styles.info}`;
+      el.textContent = msg;
+      area.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function playSoftChime(force = false) {
+      if (!force && !state.pomoSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + idx * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.16 + 0.55);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.6);
+        });
+      } catch (err) {
+        console.warn('ไม่สามารถเล่นเสียงแจ้งเตือนได้:', err);
+      }
+    }
+
+    function triggerCelebrationStickers() {
+      const layer = document.getElementById('celebrationLayer');
+      if (!layer) return;
+      const icons = ['💖', '🌟', '🎀', '🧋', '✨', '🍀'];
+      for (let i = 0; i < 14; i++) {
+        const span = document.createElement('span');
+        span.className = 'confetti-piece text-base sm:text-lg';
+        span.textContent = icons[i % icons.length];
+        span.style.left = `${6 + Math.random() * 88}%`;
+        span.style.animationDelay = `${Math.random() * 0.35}s`;
+        layer.appendChild(span);
+        setTimeout(() => span.remove(), 1900);
+      }
+    }
+
+    // =========================================================================
+    // 6. น้องแมวติวเตอร์, วิชาเอกประจำตัว, วันเริ่มอ่าน & นับถอยหลังสู่ปี 2570
+    // =========================================================================
+    function initMajorControls() {
+      const sel = document.getElementById('userMajorSelect');
+      const customInp = document.getElementById('userMajorCustomInput');
+
+      sel.innerHTML = MAJOR_OPTIONS.map((m) => {
+        if (m === '__CUSTOM_MAJOR__') {
+          return `<option value="__CUSTOM_MAJOR__">✍️ พิมพ์ระบุวิชาเอกเอง...</option>`;
+        }
+        return `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`;
+      }).join('');
+
+      sel.value = MAJOR_OPTIONS.includes(state.userMajorPreset) ? state.userMajorPreset : 'วิชาเอกคณิตศาสตร์';
+      customInp.value = state.userMajorCustom || '';
+      if (sel.value === '__CUSTOM_MAJOR__') {
+        customInp.classList.remove('hidden');
+      } else {
+        customInp.classList.add('hidden');
+      }
+    }
+
+    function onUserMajorSelectChange(val) {
+      state.userMajorPreset = val;
+      const customInp = document.getElementById('userMajorCustomInput');
+      if (val === '__CUSTOM_MAJOR__') {
+        customInp.classList.remove('hidden');
+        customInp.focus();
+      } else {
+        customInp.classList.add('hidden');
+      }
+      persistState();
+      renderScheduleWorkspace();
+      showToast(`ตั้งวิชาเอกเป็น "${getEffectiveMajorLabel()}" แล้ว`, 'info');
+    }
+
+    function onCustomMajorTextChange(val) {
+      state.userMajorCustom = val;
+      persistState();
+      renderScheduleWorkspace();
+    }
+
+    function renderCountdown() {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = fromDateKey(state.targetExamDate);
+      target.setHours(0, 0, 0, 0);
+
+      const diffDays = Math.round((target.getTime() - todayStart.getTime()) / 86400000);
+      const displayEl = document.getElementById('countdownDisplay');
+      const dateTextEl = document.getElementById('targetExamDateText');
+
+      dateTextEl.textContent = `(${formatThaiDateCompact(state.targetExamDate)})`;
+
+      if (diffDays > 0) {
+        const approxMonths = Math.floor(diffDays / 30.4375);
+        displayEl.textContent = `อีก ${diffDays.toLocaleString('th-TH')} วัน (~${approxMonths} เดือน)`;
+      } else if (diffDays === 0) {
+        displayEl.textContent = 'ถึงวันเป้าหมายแล้ว สู้ๆ นะ!';
+      } else {
+        displayEl.textContent = `เลยวันเป้าหมายมา ${Math.abs(diffDays).toLocaleString('th-TH')} วัน`;
+      }
+    }
+
+    function renderStartJourneyStatus() {
+      const badge = document.getElementById('startJourneyBadge');
+      const startInput = document.getElementById('startDateInput');
+      if (startInput && document.activeElement !== startInput) {
+        startInput.value = state.startDate || toDateKey(new Date());
+      }
+
+      if (!state.hasStarted) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-pinkSoft text-rose-900 border border-pink-300';
+        badge.innerHTML = '<span>💤</span> รอเริ่มนับ — เลือกวันเริ่มอ่านแล้วกดเริ่มได้เลย!';
+        return;
+      }
+
+      const todayKey = toDateKey(new Date());
+      const dayOffset = diffCalendarDays(state.startDate, todayKey);
+      const currentDayNumber = Math.max(1, dayOffset + 1);
+      const statusSuffix =
+        dayOffset < 0
+          ? `(กำหนดเริ่มในอีก ${Math.abs(dayOffset)} วัน)`
+          : `(วันที่ ${currentDayNumber} ของการเตรียมตัว)`;
+
+      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-mintSoft text-teal-950 border border-teal-300';
+      badge.innerHTML = `<span>🌱</span> เริ่มนับตั้งแต่วันที่ ${formatThaiDateCompact(state.startDate)} ${statusSuffix}`;
+    }
+
+    function onStartDateInputChange(newDateKey) {
+      if (!newDateKey) return;
+      state.startDate = newDateKey;
+      persistState();
+      renderStartJourneyStatus();
+      updateTutorCatMood();
+    }
+
+    function setStartDateToActiveDay() {
+      state.startDate = activeDateKey;
+      persistState();
+      renderStartJourneyStatus();
+      updateTutorCatMood();
+      showToast(`ตั้งวันเริ่มอ่านเป็น ${formatThaiDateCompact(activeDateKey)} แล้ว`, 'info');
+    }
+
+    function startReadingFromSelectedDate() {
+      const chosenStart = document.getElementById('startDateInput')?.value || activeDateKey || toDateKey(new Date());
+      state.startDate = chosenStart;
+      state.hasStarted = true;
+
+      const dayObj = ensureDay(chosenStart);
+      if (dayObj.blocks.length === 0) {
+        dayObj.blocks.push({
+          id: uid(),
+          period: 'เย็นหลังเลิกเรียน',
+          timeLabel: '19:30 - 20:15',
+          minutes: 45,
+          sector: 'A',
+          subTopic: 'กฎหมายการศึกษา & ระเบียบสำนักนายกรัฐมนตรี',
+          note: 'Day 1 เริ่มต้นปูพื้นฐานกฎหมายการศึกษาเบื้องต้นและจดสรุปสั้นๆ',
+          status: 'in_progress',
+          completed: false,
+        });
+      }
+
+      activeDateKey = chosenStart;
+      const dt = fromDateKey(chosenStart);
+      viewYear = dt.getFullYear();
+      viewMonth = dt.getMonth();
+
+      persistState();
+      renderAll();
+      playSoftChime();
+      showToast(`เริ่มนับการอ่านตั้งแต่วันที่ ${formatThaiDateCompact(chosenStart)} แล้ว สู้ๆ นะ!`, 'success');
+    }
+
+    function updateTutorCatMood() {
+      const faceEl = document.getElementById('catFaceEmoji');
+      const badgeEl = document.getElementById('catAccessoryBadge');
+      const titleEl = document.getElementById('catMoodTitle');
+      const bubbleEl = document.getElementById('catSpeechBubble');
+
+      const dayObj = ensureDay(activeDateKey);
+      const blocks = dayObj.blocks || [];
+      const allDone = state.hasStarted && blocks.length > 0 && blocks.every((b) => isBlockCompleted(b));
+
+      if (pomoTimerId && pomoPhase === 'work') {
+        faceEl.textContent = '🐱';
+        badgeEl.textContent = '👓 โฟกัสอ่าน';
+        badgeEl.className = 'absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-900 border border-violet-300 shadow-2xs';
+        titleEl.textContent = '👓 น้องแมวสวมแว่นตั้งใจติวเคียงข้าง';
+        bubbleEl.textContent = 'ชู่่ว~ กำลังจับเวลาโฟกัสอยู่นะ สู้ๆ อีกนิดเดียว เดี๋ยวได้พักจิบชา!';
+        return;
+      }
+
+      if (pomoPhase === 'break' && pomoTimerId) {
+        faceEl.textContent = '😺';
+        badgeEl.textContent = '🍵 พักเบรก';
+        badgeEl.className = 'absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-900 border border-teal-300 shadow-2xs';
+        titleEl.textContent = '🍵 เวลาน้องแมวจิบชา & ยืดเส้น';
+        bubbleEl.textContent = 'พักสายตา ยืดแขนยืดขาหน่อยนะเมี๊ยว ผ่อนคลายแล้วค่อยกลับมาลุยต่อ!';
+        return;
+      }
+
+      if (!state.hasStarted) {
+        faceEl.textContent = '😴';
+        badgeEl.textContent = '💤 รอเริ่มนับ';
+        badgeEl.className = 'absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-pinkSoft text-rose-900 border border-pink-300 shadow-2xs';
+        titleEl.textContent = '💤 น้องแมวพร้อมตื่นมาช่วยนับวันแล้ว!';
+        bubbleEl.textContent = 'ตอนนี้ยังรีเซ็ตเป็นศูนย์อยู่นะ กด "เริ่มอ่านตั้งแต่วันที่เลือก" หรือ "จัดตารางจากวันเริ่มอ่าน" เพื่อเริ่มนับได้เลยเมี๊ยว!';
+        return;
+      }
+
+      if (allDone) {
+        faceEl.textContent = '😻';
+        badgeEl.textContent = '🏆 ครบเป้า!';
+        badgeEl.className = 'absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs';
+        titleEl.textContent = '🎉 น้องแมวดีใจจนตัวลอย!';
+        bubbleEl.textContent = 'ว้าว! อ่านครบตามเป้าของวันนี้แล้ว เก่งมากๆ เลย เมี๊ยว~ ขอมอบดาวให้รัวๆ!';
+        return;
+      }
+
+      const dayNum = Math.max(1, diffCalendarDays(state.startDate, activeDateKey) + 1);
+      faceEl.textContent = '🐱';
+      badgeEl.textContent = `🎀 Day ${dayNum}`;
+      badgeEl.className = 'absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-pinkSoft text-rose-800 border border-pink-200 shadow-2xs';
+      titleEl.textContent = `✨ น้องมุ้งมิ้ง • กำลังนับวันที่ ${dayNum}`;
+      bubbleEl.textContent = `"${CAT_QUOTES[catQuoteIndex]}"`;
+    }
+
+    function cycleCatQuote() {
+      catQuoteIndex = (catQuoteIndex + 1) % CAT_QUOTES.length;
+      updateTutorCatMood();
+    }
+
+    // =========================================================================
+    // 7. การกรองหมวดภาค สถานะ วิชาย่อย & สรุปภาพรวม XP
+    // =========================================================================
+    function blockMatchesFilter(block) {
+      if (filterSector !== 'ALL' && block.sector !== filterSector) return false;
+      const done = isBlockCompleted(block);
+      if (filterStatus === 'DONE' && !done) return false;
+      if (filterStatus === 'PENDING' && done) return false;
+      if (filterSubTopic !== 'ALL') {
+        const displayTopic = resolveDisplaySubTopic(block);
+        if (block.subTopic !== filterSubTopic && displayTopic !== filterSubTopic) return false;
+      }
+      return true;
+    }
+
+    function refreshSectorPills() {
+      document.querySelectorAll('.sector-pill').forEach((btn) => {
+        const s = btn.getAttribute('data-sector');
+        if (s === filterSector) {
+          btn.className = 'sector-pill btn-squish px-3 py-1.5 rounded-full text-xs font-semibold border bg-violet-700 text-white border-violet-700 shadow-2xs';
+        } else {
+          btn.className = 'sector-pill btn-squish px-3 py-1.5 rounded-full text-xs font-semibold border bg-pastelBg hover:bg-lavenderSoft text-inkDeep border-slate-200';
+        }
+      });
+    }
+
+    function refreshStatusPills() {
+      document.querySelectorAll('.status-pill').forEach((btn) => {
+        const st = btn.getAttribute('data-status');
+        if (st === filterStatus) {
+          btn.className = 'status-pill btn-squish px-2.5 py-1 rounded-full text-xs font-semibold border bg-teal-700 text-white border-teal-700 shadow-2xs';
+        } else {
+          btn.className = 'status-pill btn-squish px-2.5 py-1 rounded-full text-xs font-semibold border bg-pastelBg hover:bg-mintSoft text-inkDeep border-slate-200';
+        }
+      });
+    }
+
+    function refreshSubTopicDropdown() {
+      const sel = document.getElementById('subTopicFilterSelect');
+      const prev = filterSubTopic;
+      let html = '<option value="ALL">-- ทุกวิชาย่อย --</option>';
+      const keys = filterSector === 'ALL' ? ['A', 'B', 'C'] : [filterSector];
+      keys.forEach((k) => {
+        SECTORS[k].topics.forEach((topic) => {
+          const displayLabel = topic === 'วิชาเอกเฉพาะ' ? `${getEffectiveMajorLabel()} (วิชาเอก)` : topic;
+          html += `<option value="${escapeHtml(topic)}">[${SECTORS[k].tag}] ${escapeHtml(displayLabel)}</option>`;
+        });
+      });
+      sel.innerHTML = html;
+      const valid = Array.from(sel.options).map((o) => o.value);
+      if (valid.includes(prev)) {
+        sel.value = prev;
+      } else {
+        filterSubTopic = 'ALL';
+        sel.value = 'ALL';
+      }
+    }
+
+    function selectSectorFilter(sector) {
+      filterSector = sector;
+      filterSubTopic = 'ALL';
+      refreshSectorPills();
+      refreshSubTopicDropdown();
+      renderAll();
+    }
+
+    function selectStatusFilter(status) {
+      filterStatus = status;
+      refreshStatusPills();
+      renderAll();
+    }
+
+    function selectSubTopicFilter(val) {
+      filterSubTopic = val;
+      renderAll();
+    }
+
+    function resetFilters() {
+      filterSector = 'ALL';
+      filterStatus = 'ALL';
+      filterSubTopic = 'ALL';
+      refreshSectorPills();
+      refreshStatusPills();
+      refreshSubTopicDropdown();
+      renderAll();
+      showToast('ล้างตัวกรองทั้งหมดแล้ว', 'info');
+    }
+
+    function getRankByXp(xp) {
+      if (xp >= 500) return 'ระดับ: ติวเตอร์แมวเหมียวระดับตำนาน';
+      if (xp >= 300) return 'ระดับ: นักวางแผนสู่รั้วโรงเรียน';
+      if (xp >= 150) return 'ระดับ: ลูกแมวขยันสะสมแต้ม';
+      return 'ระดับ: ลูกแมวหัดอ่าน';
+    }
+
+    function renderSummaryStats() {
+      renderCountdown();
+      renderStartJourneyStatus();
+
+      let doneMinutes = 0;
+      let plannedMinutes = 0;
+      let doneBlocks = 0;
+      let totalBlocks = 0;
+      let completedDays = 0;
+      let taskXp = 0;
+      const sectorDoneMins = { A: 0, B: 0, C: 0 };
+
+      Object.keys(state.days).forEach((dKey) => {
+        const blocks = (state.days[dKey].blocks || []).filter(blockMatchesFilter);
+        if (blocks.length > 0) {
+          let allDone = true;
+          blocks.forEach((b) => {
+            const mins = Number(b.minutes) || 0;
+            plannedMinutes += mins;
+            totalBlocks += 1;
+            if (isBlockCompleted(b)) {
+              doneMinutes += mins;
+              doneBlocks += 1;
+              taskXp += Math.max(15, Math.round(mins * 0.5));
+              if (sectorDoneMins[b.sector] !== undefined) {
+                sectorDoneMins[b.sector] += mins;
+              }
+            } else {
+              allDone = false;
+            }
+          });
+          if (allDone) completedDays += 1;
+        }
+      });
+
+      const effectiveXp = state.hasStarted ? taskXp + (Number(state.bonusXp) || 0) : 0;
+      const effectiveDoneMins = state.hasStarted ? doneMinutes : 0;
+      const effectiveDoneBlocks = state.hasStarted ? doneBlocks : 0;
+      const effectiveCompletedDays = state.hasStarted ? completedDays : 0;
+
+      document.getElementById('totalXpText').textContent = `${effectiveXp.toLocaleString('th-TH')} XP`;
+      document.getElementById('rankTitleText').textContent = state.hasStarted ? getRankByXp(effectiveXp) : 'สถานะ: รอเริ่มนับ';
+
+      document.getElementById('completedHoursText').textContent = `${(effectiveDoneMins / 60).toFixed(1)} ชม.`;
+      document.getElementById('plannedHoursText').textContent = `วางแผนไว้รวม: ${(plannedMinutes / 60).toFixed(1)} ชม.`;
+
+      document.getElementById('completedTasksCountText').textContent = `${effectiveDoneBlocks} / ${totalBlocks}`;
+      document.getElementById('completedDaysCountText').textContent = `วันที่อ่านครบเป้า: ${effectiveCompletedDays} วัน`;
+
+      const sumSecMins =
+        (state.hasStarted ? sectorDoneMins.A : 0) +
+        (state.hasStarted ? sectorDoneMins.B : 0) +
+        (state.hasStarted ? sectorDoneMins.C : 0);
+
+      const rowHtml = (code, label, dot) => {
+        const valMins = state.hasStarted ? sectorDoneMins[code] : 0;
+        const hrs = (valMins / 60).toFixed(1);
+        const pct = sumSecMins > 0 ? Math.round((valMins / sumSecMins) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-inkMuted truncate">
+              <span class="w-2 h-2 rounded-full ${dot}"></span>${label}
+            </span>
+            <span class="font-bold text-inkDeep shrink-0">${hrs} ชม. (${pct}%)</span>
+          </div>
+        `;
+      };
+
+      document.getElementById('sectorSummaryBox').innerHTML =
+        rowHtml('A', 'ภาค ก', 'bg-violet-500') +
+        rowHtml('B', 'ภาค ข', 'bg-teal-500') +
+        rowHtml('C', 'ภาค ค', 'bg-amber-400');
+    }
+
+    // =========================================================================
+    // 8. ปฏิทินรายเดือนแบบ Interactive
+    // =========================================================================
+    function renderCalendar() {
+      document.getElementById('calendarHeaderMonth').textContent = `${THAI_MONTHS[viewMonth]} พ.ศ. ${viewYear + 543}`;
+      const grid = document.getElementById('calendarDaysGrid');
+      grid.innerHTML = '';
+
+      const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
+      const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const todayKey = toDateKey(new Date());
+
+      for (let i = 0; i < firstWeekday; i++) {
+        const pad = document.createElement('div');
+        pad.className = 'min-h-[68px] sm:min-h-[82px] rounded-2xl bg-slate-50/50 border border-slate-100/80';
+        grid.appendChild(pad);
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dt = new Date(viewYear, viewMonth, d, 12, 0, 0);
+        const key = toDateKey(dt);
+        const dayObj = state.days[key] || { blocks: [], stickers: [], reflection: '' };
+        const matched = (dayObj.blocks || []).filter(blockMatchesFilter);
+
+        const isSelected = key === activeDateKey;
+        const isToday = key === todayKey;
+        const hasSticker = Array.isArray(dayObj.stickers) && dayObj.stickers.length > 0;
+        const hasNote = Boolean(dayObj.reflection && dayObj.reflection.trim());
+
+        const allDone = state.hasStarted && matched.length > 0 && matched.every((b) => isBlockCompleted(b));
+        const sectorsPresent = new Set(matched.map((b) => b.sector));
+
+        let classes = 'btn-squish cursor-pointer min-h-[68px] sm:min-h-[82px] rounded-2xl p-1.5 sm:p-2 border transition flex flex-col justify-between text-left ';
+        if (isSelected) {
+          classes += 'bg-peachSoft/80 border-rose-400 ring-2 ring-rose-300/70 shadow-2xs ';
+        } else if (allDone) {
+          classes += 'bg-mintSoft/70 hover:bg-mintSoft border-teal-300 ';
+        } else {
+          classes += 'bg-pastelBg/60 hover:bg-lavenderSoft/60 border-slate-200/80 ';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = classes;
+        btn.onclick = () => pickDate(key);
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-1 w-full';
+
+        const numSpan = document.createElement('span');
+        const wk = dt.getDay();
+        let colorClass = 'text-inkDeep';
+        if (wk === 0) colorClass = 'text-rose-500';
+        else if (wk === 6) colorClass = 'text-violet-600';
+
+        if (isToday) {
+          numSpan.className = 'w-6 h-6 rounded-full bg-rose-500 text-white font-bold text-xs flex items-center justify-center';
+        } else {
+          numSpan.className = `text-xs sm:text-sm font-bold ${colorClass}`;
+        }
+        numSpan.textContent = String(d);
+
+        const icons = document.createElement('div');
+        icons.className = 'flex items-center gap-0.5 text-[10px] leading-none';
+        if (hasSticker) {
+          const s = document.createElement('span');
+          s.textContent = '✨';
+          icons.appendChild(s);
+        }
+        if (hasNote) {
+          const n = document.createElement('span');
+          n.textContent = '📝';
+          icons.appendChild(n);
+        }
+
+        top.appendChild(numSpan);
+        top.appendChild(icons);
+
+        const bottom = document.createElement('div');
+        bottom.className = 'w-full space-y-0.5';
+        if (matched.length > 0) {
+          const dots = document.createElement('div');
+          dots.className = 'flex items-center gap-1';
+          ['A', 'B', 'C'].forEach((sc) => {
+            if (sectorsPresent.has(sc)) {
+              const dot = document.createElement('span');
+              dot.className = `w-2 h-2 rounded-full ${SECTORS[sc].dotClass}`;
+              dots.appendChild(dot);
+            }
+          });
+          bottom.appendChild(dots);
+
+          const doneCnt = state.hasStarted ? matched.filter((b) => isBlockCompleted(b)).length : 0;
+          const txt = document.createElement('div');
+          txt.className = 'text-[10px] font-semibold text-inkMuted truncate';
+          txt.textContent = `${doneCnt}/${matched.length} ช่วง`;
+          bottom.appendChild(txt);
+        }
+
+        btn.appendChild(top);
+        btn.appendChild(bottom);
+        grid.appendChild(btn);
+      }
+    }
+
+    function shiftMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      } else if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    }
+
+    function pickDate(key) {
+      activeDateKey = key;
+      const dt = fromDateKey(key);
+      viewYear = dt.getFullYear();
+      viewMonth = dt.getMonth();
+      cancelEditBlock();
+      renderAll();
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('scheduleWorkspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function goToToday() {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      activeDateKey = toDateKey(now);
+      cancelEditBlock();
+      renderAll();
+      showToast('กลับมาที่วันนี้แล้ว เมี๊ยว~', 'info');
+    }
+
+    // =========================================================================
+    // 9. Mood ประจำวัน, สุ่ม/เลือกสติกเกอร์กำลังใจ & หลอดพลัง XP รายวัน
+    // =========================================================================
+    function renderMoodGroup(dayObj) {
+      const wrap = document.getElementById('moodSelectorGroup');
+      wrap.innerHTML = MOOD_OPTIONS.map((m) => {
+        const active = dayObj.mood === m.id;
+        const cls = active
+          ? `${m.badgeClass} ring-2 ring-rose-300 font-bold shadow-2xs`
+          : 'bg-pastelBg/70 hover:bg-white text-inkMuted border-slate-200 font-medium';
+        return `
+          <button
+            type="button"
+            onclick="setDayMood('${m.id}')"
+            class="btn-squish px-2.5 py-2 rounded-2xl border text-xs flex items-center gap-1.5 text-left transition ${cls}"
+          >
+            <span class="text-base shrink-0">${m.emoji}</span>
+            <span class="truncate">${m.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setDayMood(moodId) {
+      const dayObj = ensureDay(activeDateKey);
+      dayObj.mood = moodId;
+      persistState();
+      renderMoodGroup(dayObj);
+      const found = MOOD_OPTIONS.find((m) => m.id === moodId);
+      if (found) showToast(`บันทึก Mood วันนี้เป็น "${found.label}" แล้ว`, 'info');
+    }
+
+    function renderStickerPickerButtons() {
+      const container = document.getElementById('stickerPickerButtons');
+      container.innerHTML = STICKER_POOL.map(
+        (st, idx) => `
+          <button
+            type="button"
+            onclick="addStickerByIndex(${idx})"
+            title="แปะ ${escapeHtml(st.label)}"
+            class="btn-squish px-2 py-0.5 rounded-xl bg-white hover:bg-pinkSoft border border-pink-200 text-xs flex items-center gap-1"
+          >
+            <span>${st.emoji}</span>
+          </button>
+        `
+      ).join('');
+    }
+
+    function addStickerByIndex(idx) {
+      const st = STICKER_POOL[idx];
+      if (!st) return;
+      const dayObj = ensureDay(activeDateKey);
+      dayObj.stickers.push({ ...st });
+      persistState();
+      renderStickerShelf(dayObj);
+      renderCalendar();
+      showToast(`แปะสติกเกอร์ ${st.emoji} "${st.label}" แล้ว`, 'success');
+    }
+
+    function renderStickerShelf(dayObj) {
+      const shelf = document.getElementById('dayStickerShelf');
+      const stickers = dayObj.stickers || [];
+      if (stickers.length === 0) {
+        shelf.innerHTML = `<span class="text-xs text-inkMuted">ยังไม่มีสติกเกอร์บนหน้านี้ กด "สุ่มสติกเกอร์กำลังใจ" หรือเลือกแปะเองด้านล่างได้เลย!</span>`;
+        return;
+      }
+
+      shelf.innerHTML = stickers
+        .map(
+          (st, idx) => `
+          <span class="sticker-pop inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-pink-200 shadow-2xs text-xs font-semibold text-inkDeep">
+            <span class="text-base">${escapeHtml(st.emoji)}</span>
+            <span>${escapeHtml(st.label)}</span>
+            <button
+              type="button"
+              onclick="removeSingleSticker(${idx})"
+              class="text-slate-400 hover:text-rose-500 font-bold ml-0.5"
+              title="นำสติกเกอร์นี้ออก"
+            >×</button>
+          </span>
+        `
+        )
+        .join('');
+    }
+
+    function randomStickerForDay() {
+      const dayObj = ensureDay(activeDateKey);
+      const picked = STICKER_POOL[Math.floor(Math.random() * STICKER_POOL.length)];
+      dayObj.stickers.push({ ...picked });
+      persistState();
+      renderStickerShelf(dayObj);
+      renderCalendar();
+      showToast(`แปะสติกเกอร์ ${picked.emoji} "${picked.label}" บนสมุดวันนี้แล้ว!`, 'success');
+    }
+
+    function removeSingleSticker(index) {
+      const dayObj = ensureDay(activeDateKey);
+      dayObj.stickers.splice(index, 1);
+      persistState();
+      renderStickerShelf(dayObj);
+      renderCalendar();
+    }
+
+    function clearDayStickers() {
+      const dayObj = ensureDay(activeDateKey);
+      dayObj.stickers = [];
+      persistState();
+      renderStickerShelf(dayObj);
+      renderCalendar();
+      showToast('เก็บสติกเกอร์ของวันนี้เรียบร้อยแล้ว', 'info');
+    }
+
+    function renderDailyXpBar(blocks) {
+      let earned = 0;
+      let maxXp = 0;
+      blocks.forEach((b) => {
+        const xpVal = Math.max(15, Math.round((Number(b.minutes) || 0) * 0.5));
+        maxXp += xpVal;
+        if (state.hasStarted && isBlockCompleted(b)) earned += xpVal;
+      });
+
+      const pct = maxXp > 0 ? Math.min(100, Math.round((earned / maxXp) * 100)) : 0;
+      document.getElementById('dailyXpLabel').textContent = `⚡ หลอดพลังความคืบหน้าของวัน: ${earned} / ${maxXp} XP`;
+      document.getElementById('dailyXpPercentText').textContent = `${pct}%`;
+      document.getElementById('dailyXpBarFill').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 10. ปุ่มลัดเพิ่มหัวข้อไว, ตารางรายวัน, มุมมอง 7 วัน & การจัดการบล็อก
+    // =========================================================================
+    function renderQuickAddChips() {
+      const wrap = document.getElementById('quickAddChipsContainer');
+      wrap.innerHTML = QUICK_ADD_CHIPS.map(
+        (chip, idx) => `
+          <button
+            type="button"
+            onclick="applyQuickAddChip(${idx})"
+            class="btn-squish px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-100/80 text-inkDeep border border-amber-300/80 text-xs font-semibold shadow-2xs"
+          >
+            ${escapeHtml(chip.label)}
+          </button>
+        `
+      ).join('');
+    }
+
+    function applyQuickAddChip(idx) {
+      const chip = QUICK_ADD_CHIPS[idx];
+      if (!chip) return;
+      const dayObj = ensureDay(activeDateKey);
+      dayObj.blocks.push({
+        id: uid(),
+        period: chip.period,
+        timeLabel: chip.timeLabel,
+        minutes: chip.minutes,
+        sector: chip.sector,
+        subTopic: chip.subTopic,
+        note: chip.note,
+        status: 'not_started',
+        completed: false,
+      });
+      persistState();
+      renderAll();
+      showToast(`เพิ่ม "${chip.label}" ลงวันนี้แล้ว`, 'success');
+    }
+
+    function applyPresetHours(hrs) {
+      const numHrs = Math.max(0.1, Number(hrs) || 1);
+      const inp = document.getElementById('blockHoursInput');
+      inp.value = String(numHrs);
+      syncMinutesFromHoursInput();
+    }
+
+    function syncMinutesFromHoursInput() {
+      const hrs = Math.max(0.1, parseFloat(document.getElementById('blockHoursInput').value) || 0);
+      const mins = Math.round(hrs * 60);
+      document.getElementById('blockMinutesHelper').textContent = `(${mins} นาที • ${hrs} ชม.)`;
+
+      document.querySelectorAll('.hour-preset-btn').forEach((btn) => {
+        const val = parseFloat(btn.textContent);
+        if (Math.abs(val - hrs) < 0.01) {
+          btn.className = 'hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-bold border bg-violet-600 text-white border-violet-600 transition';
+        } else {
+          btn.className = 'hour-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border bg-white hover:bg-lavenderSoft text-inkDeep border-slate-200 transition';
+        }
+      });
+    }
+
+    function getMinutesFromBlockForm() {
+      const hrs = Math.max(0.1, parseFloat(document.getElementById('blockHoursInput').value) || 1);
+      return Math.max(5, Math.round(hrs * 60));
+    }
+
+    function populateBlockSubTopics(preferred = null, customText = '') {
+      const sectorSel = document.getElementById('blockSectorSelect');
+      const topicSel = document.getElementById('blockSubTopicSelect');
+      const sec = SECTORS[sectorSel.value] || SECTORS.A;
+
+      let optionsHtml = sec.topics.map((t) => {
+        const label = t === 'วิชาเอกเฉพาะ' ? `วิชาเอกเฉพาะ (${getEffectiveMajorLabel()})` : t;
+        return `<option value="${escapeHtml(t)}">${escapeHtml(label)}</option>`;
+      });
+      optionsHtml.push(`<option value="${CUSTOM_SUBTOPIC_VALUE}">✍️ พิมพ์ระบุหัวข้อ/วิชาเอง (Custom)</option>`);
+
+      topicSel.innerHTML = optionsHtml.join('');
+
+      if (preferred === CUSTOM_SUBTOPIC_VALUE || (preferred && !sec.topics.includes(preferred))) {
+        topicSel.value = CUSTOM_SUBTOPIC_VALUE;
+        document.getElementById('blockCustomSubTopicInput').value =
+          preferred === CUSTOM_SUBTOPIC_VALUE ? customText : preferred;
+      } else if (preferred && sec.topics.includes(preferred)) {
+        topicSel.value = preferred;
+        document.getElementById('blockCustomSubTopicInput').value = '';
+      } else {
+        topicSel.selectedIndex = 0;
+        document.getElementById('blockCustomSubTopicInput').value = '';
+      }
+
+      onBlockSubTopicChange();
+    }
+
+    function onBlockSubTopicChange() {
+      const topicSel = document.getElementById('blockSubTopicSelect');
+      const customBox = document.getElementById('customSubTopicBox');
+      if (topicSel.value === CUSTOM_SUBTOPIC_VALUE) {
+        customBox.classList.remove('hidden');
+      } else {
+        customBox.classList.add('hidden');
+      }
+    }
+
+    function syncTimeHintFromSlot() {
+      const slot = document.getElementById('blockSlotPeriod').value;
+      const timeInput = document.getElementById('blockTimeLabel');
+      if (SLOT_DEFAULT_TIMES[slot]) {
+        timeInput.value = SLOT_DEFAULT_TIMES[slot];
+      }
+    }
+
+    function setScheduleViewMode(mode) {
+      scheduleViewMode = mode;
+      const dayBtn = document.getElementById('viewModeDayBtn');
+      const weekBtn = document.getElementById('viewModeWeekBtn');
+      if (mode === 'day') {
+        dayBtn.className = 'btn-squish px-3 py-1 rounded-xl text-xs font-bold bg-white text-violet-900 shadow-2xs transition';
+        weekBtn.className = 'btn-squish px-3 py-1 rounded-xl text-xs font-bold text-inkMuted hover:text-violet-900 transition';
+      } else {
+        weekBtn.className = 'btn-squish px-3 py-1 rounded-xl text-xs font-bold bg-white text-violet-900 shadow-2xs transition';
+        dayBtn.className = 'btn-squish px-3 py-1 rounded-xl text-xs font-bold text-inkMuted hover:text-violet-900 transition';
+      }
+      renderScheduleWorkspace();
+    }
+
+    function renderBlockCardHtml(block, dateKey) {
+      const sec = SECTORS[block.sector] || SECTORS.A;
+      const hiddenByFilter = !blockMatchesFilter(block);
+      const isDone = state.hasStarted && isBlockCompleted(block);
+      const stKey = block.status || (block.completed ? 'completed' : 'not_started');
+      const stMeta = STATUS_META[stKey] || STATUS_META.not_started;
+      const hrsDisplay = ((Number(block.minutes) || 0) / 60).toFixed(2).replace(/\.?0+$/, '');
+
+      const doneStyle = isDone
+        ? 'bg-mintSoft/55 border-teal-200'
+        : 'bg-white border-slate-200 hover:border-violet-300';
+
+      return `
+        <div class="rounded-2xl border ${doneStyle} ${hiddenByFilter ? 'opacity-45' : ''} p-3.5 transition space-y-2.5">
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              ${isDone ? 'checked' : ''}
+              onchange="toggleBlockDone('${dateKey}', '${block.id}')"
+              class="mt-1 w-5 h-5 rounded-lg accent-teal-500 cursor-pointer shrink-0"
+              aria-label="ติ๊กทำเสร็จแล้ว"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-butterSoft text-amber-950">
+                  ${escapeHtml(block.period || 'ช่วงเวลา')} • ${escapeHtml(block.timeLabel)}
+                </span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${sec.pillClass}">
+                  ${escapeHtml(sec.tag)}
+                </span>
+                <span class="text-[11px] font-semibold text-violet-900 bg-lavenderSoft px-2 py-0.5 rounded-full">
+                  ${escapeHtml(resolveDisplaySubTopic(block))}
+                </span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${stMeta.badgeClass}">
+                  ${escapeHtml(stMeta.label)}
+                </span>
+                <span class="text-[11px] text-inkMuted font-medium">${hrsDisplay} ชม. (${Number(block.minutes) || 0} นาที)</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold ${isDone ? 'line-through text-inkMuted' : 'text-inkDeep'} break-words">
+                ${escapeHtml(block.note)}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+            <div class="flex items-center gap-1.5">
+              <label for="rowStatus_${block.id}" class="text-[11px] text-inkMuted">เปลี่ยนสถานะ:</label>
+              <select
+                id="rowStatus_${block.id}"
+                onchange="changeBlockStatus('${dateKey}', '${block.id}', this.value)"
+                class="rounded-xl border border-slate-200 bg-pastelBg px-2 py-1 text-[11px] font-semibold text-inkDeep focus:outline-none focus:ring-2 focus:ring-violet-400"
+              >
+                <option value="not_started" ${stKey === 'not_started' ? 'selected' : ''}>⏳ ยังไม่ได้เริ่ม</option>
+                <option value="in_progress" ${stKey === 'in_progress' ? 'selected' : ''}>📖 กำลังอ่าน</option>
+                <option value="review" ${stKey === 'review' ? 'selected' : ''}>🔁 ทบทวนซ้ำ</option>
+                <option value="completed" ${stKey === 'completed' ? 'selected' : ''}>✅ เสร็จแล้ว</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="startEditBlock('${dateKey}', '${block.id}')"
+                class="btn-squish px-2.5 py-1 rounded-xl text-xs font-semibold text-violet-700 hover:bg-lavenderSoft"
+              >
+                ✏️ แก้ไข
+              </button>
+              <button
+                type="button"
+                onclick="deleteBlock('${dateKey}', '${block.id}')"
+                class="btn-squish px-2.5 py-1 rounded-xl text-xs font-semibold text-rose-600 hover:bg-pinkSoft"
+              >
+                🗑️ ลบ
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScheduleWorkspace() {
+      const dayObj = ensureDay(activeDateKey);
+      const blocks = dayObj.blocks || [];
+
+      const dayOffsetFromStart = diffCalendarDays(state.startDate, activeDateKey);
+      const dayBadgeText = state.hasStarted && dayOffsetFromStart >= 0
+        ? ` • Day ${dayOffsetFromStart + 1} ของแผน`
+        : '';
+
+      document.getElementById('activeDayHeading').textContent = formatThaiDateLong(activeDateKey);
+      document.getElementById('activeDaySubMeta').textContent = `วันที่ ${activeDateKey}${dayBadgeText} • วิชาเอก: ${getEffectiveMajorLabel()}`;
+
+      const pill = document.getElementById('dayCompletionPill');
+      if (blocks.length === 0) {
+        pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        pill.textContent = state.hasStarted ? 'ยังไม่มีตาราง' : 'รอเริ่มนับ';
+      } else if (state.hasStarted && blocks.every((b) => isBlockCompleted(b))) {
+        pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-mintSoft text-teal-900 border border-teal-300';
+        pill.textContent = '✓ ครบเป้าวันนี้แล้ว!';
+      } else {
+        const doneCnt = state.hasStarted ? blocks.filter((b) => isBlockCompleted(b)).length : 0;
+        pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-butterSoft text-amber-950 border border-amber-300';
+        pill.textContent = state.hasStarted ? `เสร็จ ${doneCnt}/${blocks.length} ช่วง` : `วางแผนไว้ ${blocks.length} ช่วง (รอเริ่ม)`;
+      }
+
+      renderMoodGroup(dayObj);
+      renderStickerShelf(dayObj);
+      renderDailyXpBar(blocks);
+
+      const contentArea = document.getElementById('scheduleContentArea');
+
+      if (scheduleViewMode === 'day') {
+        if (blocks.length === 0) {
+          contentArea.innerHTML = `
+            <div class="rounded-2xl border-2 border-dashed border-amber-200 bg-pastelBg/60 p-6 text-center space-y-2">
+              <div class="text-2xl">🧸</div>
+              <p class="text-xs sm:text-sm font-bold text-inkDeep">วันนี้ยังไม่มีบล็อกตารางอ่านหนังสือ</p>
+              <p class="text-xs text-inkMuted">จิ้มปุ่มลัดด้านบน กด "จัดตารางจากวันเริ่มอ่าน" หรือกรอกฟอร์มเพื่อเพิ่มหัวข้อได้เลย</p>
+            </div>
+          `;
+        } else {
+          contentArea.innerHTML = blocks.map((b) => renderBlockCardHtml(b, activeDateKey)).join('');
+        }
+      } else {
+        let weekHtml = `
+          <div class="flex items-center justify-between bg-lavenderSoft/60 rounded-2xl px-3.5 py-2 text-xs font-bold text-violet-950">
+            <span>🗓️ ภาพรวม 7 วัน (${formatThaiDateCompact(activeDateKey)} - ${formatThaiDateCompact(addDaysKey(activeDateKey, 6))})</span>
+            <button type="button" onclick="setScheduleViewMode('day')" class="underline text-violet-700">กลับดูรายวัน</button>
+          </div>
+        `;
+
+        for (let offset = 0; offset < 7; offset++) {
+          const dKey = addDaysKey(activeDateKey, offset);
+          const dData = state.days[dKey] || { blocks: [], stickers: [] };
+          const dBlocks = dData.blocks || [];
+          const stickerPreview = (dData.stickers || []).map((s) => s.emoji).join('');
+          const doneCountWeek = state.hasStarted ? dBlocks.filter((x) => isBlockCompleted(x)).length : 0;
+
+          weekHtml += `
+            <div class="rounded-2xl border border-slate-200/90 bg-pastelBg/45 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="pickDate('${dKey}'); setScheduleViewMode('day');"
+                  class="text-xs sm:text-sm font-bold text-inkDeep hover:text-violet-700 text-left"
+                >
+                  ${formatThaiDateLong(dKey)} ${stickerPreview ? `<span class="ml-1">${stickerPreview}</span>` : ''}
+                </button>
+                <span class="text-[11px] font-semibold text-inkMuted">${doneCountWeek}/${dBlocks.length} เสร็จ</span>
+              </div>
+              ${
+                dBlocks.length === 0
+                  ? `<p class="text-xs text-inkMuted pl-1">ยังไม่มีรายการอ่าน</p>`
+                  : `<div class="space-y-2">${dBlocks.map((b) => renderBlockCardHtml(b, dKey)).join('')}</div>`
+              }
+            </div>
+          `;
+        }
+        contentArea.innerHTML = weekHtml;
+      }
+
+      const noteBox = document.getElementById('reflectionNotebook');
+      if (document.activeElement !== noteBox) {
+        noteBox.value = dayObj.reflection || '';
+      }
+
+      syncPomodoroTaskDropdown(blocks);
+      updateTutorCatMood();
+    }
+
+    function handleSaveStudyBlock(e) {
+      e.preventDefault();
+      const dayObj = ensureDay(activeDateKey);
+
+      const editId = document.getElementById('editingBlockId').value.trim();
+      const period = document.getElementById('blockSlotPeriod').value;
+      const timeLabel = document.getElementById('blockTimeLabel').value.trim();
+      const minutes = getMinutesFromBlockForm();
+      const sector = document.getElementById('blockSectorSelect').value;
+      const rawTopic = document.getElementById('blockSubTopicSelect').value;
+      const customTopic = document.getElementById('blockCustomSubTopicInput').value.trim();
+      const status = document.getElementById('blockStatusSelect').value;
+      const note = document.getElementById('blockTopicNote').value.trim();
+
+      const subTopic = rawTopic === CUSTOM_SUBTOPIC_VALUE ? (customTopic || 'หัวข้อกำหนดเอง') : rawTopic;
+
+      if (!timeLabel || !note) {
+        showToast('กรุณากรอกเวลาและรายละเอียดหัวข้อให้ครบก่อนนะ', 'warn');
+        return;
+      }
+
+      if (status === 'completed') {
+        state.hasStarted = true;
+      }
+
+      const payload = {
+        period,
+        timeLabel,
+        minutes,
+        sector,
+        subTopic,
+        status,
+        completed: status === 'completed',
+        note,
+      };
+
+      if (editId) {
+        const idx = dayObj.blocks.findIndex((b) => b.id === editId);
+        if (idx !== -1) {
+          dayObj.blocks[idx] = { ...dayObj.blocks[idx], ...payload };
+          persistState();
+          cancelEditBlock();
+          renderAll();
+          showToast('แก้ไขบล็อกตารางเรียบร้อยแล้ว', 'success');
+          return;
+        }
+      }
+
+      dayObj.blocks.push({
+        id: uid(),
+        ...payload,
+      });
+
+      persistState();
+      document.getElementById('blockTopicNote').value = '';
+      document.getElementById('blockCustomSubTopicInput').value = '';
+      renderAll();
+      showToast('เพิ่มช่วงเวลาอ่านหนังสือลงตารางแล้ว!', 'success');
+    }
+
+    function startEditBlock(dateKey, blockId) {
+      if (dateKey !== activeDateKey) {
+        activeDateKey = dateKey;
+      }
+      const dayObj = ensureDay(dateKey);
+      const blk = dayObj.blocks.find((b) => b.id === blockId);
+      if (!blk) return;
+
+      document.getElementById('editingBlockId').value = blk.id;
+      document.getElementById('blockFormHeading').textContent = '✏️ แก้ไขช่วงเวลาอ่านหนังสือ';
+      document.getElementById('submitBlockBtn').textContent = '💾 บันทึกการแก้ไข';
+      document.getElementById('cancelBlockEditBtn').classList.remove('hidden');
+
+      document.getElementById('blockSlotPeriod').value = blk.period || 'เย็นหลังเลิกเรียน';
+      document.getElementById('blockTimeLabel').value = blk.timeLabel;
+      const hrs = ((Number(blk.minutes) || 60) / 60).toFixed(2).replace(/\.?0+$/, '');
+      document.getElementById('blockHoursInput').value = hrs;
+      syncMinutesFromHoursInput();
+
+      document.getElementById('blockSectorSelect').value = blk.sector;
+      populateBlockSubTopics(blk.subTopic, blk.subTopic);
+      document.getElementById('blockStatusSelect').value = blk.status || (blk.completed ? 'completed' : 'not_started');
+      document.getElementById('blockTopicNote').value = blk.note;
+
+      document.getElementById('studyBlockForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelEditBlock() {
+      document.getElementById('editingBlockId').value = '';
+      document.getElementById('blockFormHeading').textContent = '➕ เพิ่มช่วงเวลาอ่านหนังสือ';
+      document.getElementById('submitBlockBtn').textContent = '✨ บันทึกลงตารางวันนี้';
+      document.getElementById('cancelBlockEditBtn').classList.add('hidden');
+      document.getElementById('blockTopicNote').value = '';
+      document.getElementById('blockCustomSubTopicInput').value = '';
+      document.getElementById('blockStatusSelect').value = 'not_started';
+      populateBlockSubTopics();
+    }
+
+    function changeBlockStatus(dateKey, blockId, newStatus) {
+      if (newStatus === 'completed') {
+        state.hasStarted = true;
+      }
+      const dayObj = ensureDay(dateKey);
+      const blk = dayObj.blocks.find((b) => b.id === blockId);
+      if (!blk) return;
+
+      blk.status = newStatus;
+      blk.completed = newStatus === 'completed';
+      persistState();
+      renderAll();
+
+      if (blk.completed) {
+        playSoftChime();
+        showToast('เปลี่ยนสถานะเป็น "เสร็จแล้ว" และนับชั่วโมง/XP ให้แล้ว!', 'success');
+        if (dayObj.blocks.length > 0 && dayObj.blocks.every((b) => isBlockCompleted(b))) {
+          triggerCelebrationStickers();
+        }
+      }
+    }
+
+    function toggleBlockDone(dateKey, blockId) {
+      const dayObj = ensureDay(dateKey);
+      const blk = dayObj.blocks.find((b) => b.id === blockId);
+      if (!blk) return;
+
+      const currentlyDone = isBlockCompleted(blk);
+      if (!currentlyDone) {
+        state.hasStarted = true;
+        blk.status = 'completed';
+        blk.completed = true;
+      } else {
+        blk.status = 'in_progress';
+        blk.completed = false;
+      }
+
+      persistState();
+      renderAll();
+
+      if (blk.completed) {
+        playSoftChime();
+        showToast('ติ๊กเสร็จแล้ว! นับชั่วโมงและ XP ให้แล้ว เมี๊ยว~', 'success');
+        if (dayObj.blocks.length > 0 && dayObj.blocks.every((b) => isBlockCompleted(b))) {
+          triggerCelebrationStickers();
+          showToast('🎉 เย้! วันนี้อ่านครบทุกช่วงตามเป้าแล้ว!', 'success');
+        }
+      }
+    }
+
+    function deleteBlock(dateKey, blockId) {
+      const dayObj = ensureDay(dateKey);
+      dayObj.blocks = dayObj.blocks.filter((b) => b.id !== blockId);
+      if (document.getElementById('editingBlockId').value === blockId) {
+        cancelEditBlock();
+      }
+      persistState();
+      renderAll();
+      showToast('ลบรายการออกจากตารางแล้ว', 'info');
+    }
+
+    function updateDayReflection(val) {
+      const dayObj = ensureDay(activeDateKey);
+      dayObj.reflection = val;
+      persistState();
+      renderCalendar();
+    }
+
+    function generateQuickSchedule(presetKey) {
+      const dayObj = ensureDay(activeDateKey);
+      const majorName = getEffectiveMajorLabel();
+      let newBlocks = [];
+
+      if (presetKey === 'chill_study') {
+        newBlocks = [
+          {
+            id: uid(),
+            period: 'เย็นหลังเลิกเรียน',
+            timeLabel: '19:45 - 20:25',
+            minutes: 40,
+            sector: 'A',
+            subTopic: 'กฎหมายการศึกษา & ระเบียบสำนักนายกรัฐมนตรี',
+            note: 'อ่านสรุปกฎหมายสั้นๆ 1 บท (สายชิลวันเรียนปี 4 เทอม 2)',
+            status: 'not_started',
+            completed: false,
+          },
+          {
+            id: uid(),
+            period: 'เย็นหลังเลิกเรียน',
+            timeLabel: '20:35 - 21:05',
+            minutes: 30,
+            sector: 'B',
+            subTopic: 'จรรยาบรรณวิชาชีพครู & คุณธรรม',
+            note: 'ทบทวนจรรยาบรรณวิชาชีพครูและทำข้อสอบสั้นๆ 15 ข้อ',
+            status: 'not_started',
+            completed: false,
+          },
+        ];
+      } else {
+        newBlocks = [
+          {
+            id: uid(),
+            period: 'เช้า',
+            timeLabel: '09:00 - 10:30',
+            minutes: 90,
+            sector: 'B',
+            subTopic: 'วิชาเอกเฉพาะ',
+            note: `ทบทวนเนื้อหา ${majorName} เชิงลึกและทำโจทย์ 30 ข้อ`,
+            status: 'not_started',
+            completed: false,
+          },
+          {
+            id: uid(),
+            period: 'บ่าย',
+            timeLabel: '13:30 - 14:45',
+            minutes: 75,
+            sector: 'A',
+            subTopic: 'ความสามารถในการคิดวิเคราะห์ (คณิตศาสตร์ & ตรรกะ)',
+            note: 'ฝึกคิดวิเคราะห์และทำแบบฝึกหัด 25 ข้อ',
+            status: 'not_started',
+            completed: false,
+          },
+          {
+            id: uid(),
+            period: 'เย็นหลังเลิกเรียน',
+            timeLabel: '19:30 - 20:15',
+            minutes: 45,
+            sector: 'C',
+            subTopic: 'การเตรียมแฟ้มสะสมผลงาน (Portfolio) & เอกสารสำคัญ',
+            note: `อัปเดตหลักฐานผลงาน ${majorName} และร่างหัวข้อสอนสาธิตเตรียมสอบปี 2570`,
+            status: 'not_started',
+            completed: false,
+          },
+        ];
+      }
+
+      dayObj.blocks = dayObj.blocks.concat(newBlocks);
+      persistState();
+      renderAll();
+      showToast(
+        presetKey === 'chill_study'
+          ? 'สร้าง "ตารางสายชิลวันเรียน" ให้แล้ว แก้ไขต่อได้ทุกช่องเลย!'
+          : 'สร้าง "ตารางสายลุยวันว่าง" ให้แล้ว แก้ไขต่อได้ทุกช่องเลย!',
+        'success'
+      );
+    }
+
+    // =========================================================================
+    // 10B. ตัวสร้างตารางอัตโนมัติแบบละเอียด (Smart Roadmap Generator)
+    // =========================================================================
+    function getRoadmapSpecsForDay(dayNumber, focusMode = 'balanced') {
+      const majorName = getEffectiveMajorLabel();
+
+      const poolBalanced = [
+        { sector: 'A', subTopic: 'กฎหมายการศึกษา & ระเบียบสำนักนายกรัฐมนตรี', note: 'ปูพื้นฐานกฎหมายการศึกษาและระเบียบสำนักนายกรัฐมนตรีที่ออกสอบบ่อย', baseMin: 45 },
+        { sector: 'A', subTopic: 'ความสามารถในการคิดวิเคราะห์ (คณิตศาสตร์ & ตรรกะ)', note: 'ฝึกทักษะอนุกรม เหตุผล และเงื่อนไขสัญลักษณ์/ภาษา', baseMin: 45 },
+        { sector: 'A', subTopic: 'ภาษาไทย', note: 'ทบทวนหลักการใช้ภาษาไทย การอ่านจับใจความ และคำราชาศัพท์', baseMin: 40 },
+        { sector: 'A', subTopic: 'กฎหมายข้าราชการครูและบุคลากรทางการศึกษา', note: 'ศึกษากฎหมายข้าราชการครูฯ และหลักการบริหารงานบุคคล', baseMin: 50 },
+        { sector: 'B', subTopic: 'หลักสูตรและการพัฒนาหลักสูตร', note: 'ทบทวนหลักสูตรแกนกลางฯ การจัดทำหน่วยการเรียนรู้ และ Active Learning', baseMin: 50 },
+        { sector: 'B', subTopic: 'การจัดการเรียนรู้ & จิตวิทยาการศึกษา', note: 'สรุปจิตวิทยาการศึกษา พัฒนาการผู้เรียน และทฤษฎีการเรียนรู้', baseMin: 45 },
+        { sector: 'B', subTopic: 'การวัดและประเมินผลการศึกษา', note: 'ทบทวนการสร้างเครื่องมือวัดผล คุณภาพข้อสอบ และการประเมินตามสภาพจริง', baseMin: 45 },
+        { sector: 'B', subTopic: 'การวิจัยทางการศึกษา', note: 'สรุปขั้นตอนวิจัยในชั้นเรียน (CAR) การสุ่มตัวอย่าง และสถิติพื้นฐาน', baseMin: 45 },
+        { sector: 'B', subTopic: 'จรรยาบรรณวิชาชีพครู & คุณธรรม', note: 'ทบทวนมาตรฐานและจรรยาบรรณวิชาชีพครู 5 ด้าน', baseMin: 40 },
+        { sector: 'B', subTopic: 'การคุ้มครองเด็ก & สวัสดิการผู้เรียน', note: 'ทบทวน พ.ร.บ. คุ้มครองเด็ก สวัสดิการ และความปลอดภัยของผู้เรียน', baseMin: 40 },
+        { sector: 'B', subTopic: 'วิชาเอกเฉพาะ', note: `อ่านสรุปเนื้อหา ${majorName} และฝึกทำโจทย์วิชาเอก`, baseMin: 60 },
+        { sector: 'C', subTopic: 'การเตรียมแฟ้มสะสมผลงาน (Portfolio) & เอกสารสำคัญ', note: `จัดเตรียมแฟ้มสะสมผลงาน ${majorName} และรวบรวมเกียรติบัตร`, baseMin: 40 },
+        { sector: 'C', subTopic: 'การซ้อมสอนสาธิต & การจัดการชั้นเรียน', note: `วางแผนสอนสาธิต ${majorName} และฝึกจัดการชั้นเรียน`, baseMin: 45 },
+        { sector: 'C', subTopic: 'การเตรียมตอบคำถามสัมภาษณ์ & บุคลิกภาพ', note: 'ฝึกตอบคำถามสัมภาษณ์ครูผู้ช่วยและปรับบุคลิกภาพ', baseMin: 40 },
+        { sector: 'A', subTopic: 'ภาษาอังกฤษ', note: 'เก็บคำศัพท์พื้นฐาน โครงสร้างไวยากรณ์ และการอ่านบทความสั้น', baseMin: 40 },
+        { sector: 'A', subTopic: 'สมรรถนะทางดิจิทัล & ความรู้ทั่วไป', note: 'ทบทวนสมรรถนะดิจิทัล เทคโนโลยีการศึกษา และข่าวสารทั่วไป', baseMin: 40 },
+      ];
+
+      if (focusMode === 'focus_a') {
+        const listA = poolBalanced.filter((x) => x.sector === 'A');
+        const others = poolBalanced.filter((x) => x.sector !== 'A');
+        const seq = dayNumber <= 10 ? listA : [...listA, ...others];
+        return seq[(dayNumber - 1) % seq.length];
+      }
+
+      if (focusMode === 'focus_b_major') {
+        const listB = poolBalanced.filter((x) => x.sector === 'B');
+        const others = poolBalanced.filter((x) => x.sector !== 'B');
+        const seq = dayNumber <= 10 ? listB : [...listB, ...others];
+        return seq[(dayNumber - 1) % seq.length];
+      }
+
+      if (focusMode === 'review_practice') {
+        const base = poolBalanced[(dayNumber - 1) % poolBalanced.length];
+        return {
+          ...base,
+          note: `ทบทวนซ้ำ & ตะลุยข้อสอบ: ${base.note}`,
+        };
+      }
+
+      return poolBalanced[(dayNumber - 1) % poolBalanced.length];
+    }
+
+    function buildBlocksForDayFromRoadmap(dateKey, dayNumber, opts) {
+      const dt = fromDateKey(dateKey);
+      const dow = dt.getDay();
+      const isWeekend = dow === 0 || dow === 6;
+
+      const primary = getRoadmapSpecsForDay(dayNumber, opts.focusMode);
+      const secondary = getRoadmapSpecsForDay(dayNumber + 1, opts.focusMode);
+      const tertiary = getRoadmapSpecsForDay(dayNumber + 2, opts.focusMode);
+
+      let totalTargetMinutes = 60;
+      if (opts.intensityMode === 'term4_light') {
+        totalTargetMinutes = isWeekend ? 105 : 60;
+      } else if (opts.intensityMode === 'weekend_break') {
+        totalTargetMinutes = isWeekend ? 210 : 150;
+      } else if (opts.intensityMode === 'intensive') {
+        totalTargetMinutes = isWeekend ? 300 : 240;
+      } else if (opts.intensityMode === 'custom_hours') {
+        totalTargetMinutes = Math.max(15, Math.round((Number(opts.customHoursPerDay) || 1.5) * 60));
+      }
+
+      if (totalTargetMinutes <= 75) {
+        const m1 = Math.max(20, Math.round(totalTargetMinutes * 0.65));
+        const m2 = Math.max(10, totalTargetMinutes - m1);
+        return [
+          {
+            id: uid(),
+            period: isWeekend ? 'เช้า' : 'เย็นหลังเลิกเรียน',
+            timeLabel: isWeekend ? '09:30 - 10:30' : '19:30 - 20:15',
+            minutes: m1,
+            sector: primary.sector,
+            subTopic: primary.subTopic,
+            note: `Day ${dayNumber}: ${primary.note}`,
+            status: 'not_started',
+            completed: false,
+          },
+          {
+            id: uid(),
+            period: isWeekend ? 'บ่าย' : 'ดึก',
+            timeLabel: isWeekend ? '14:00 - 14:30' : '20:25 - 20:55',
+            minutes: m2,
+            sector: secondary.sector,
+            subTopic: secondary.subTopic,
+            note: `ต่อยอด Day ${dayNumber}: ${secondary.note}`,
+            status: 'not_started',
+            completed: false,
+          },
+        ];
+      }
+
+      const m1 = Math.max(30, Math.round(totalTargetMinutes * 0.42));
+      const m2 = Math.max(30, Math.round(totalTargetMinutes * 0.35));
+      const m3 = Math.max(15, totalTargetMinutes - m1 - m2);
+
+      return [
+        {
+          id: uid(),
+          period: 'เช้า',
+          timeLabel: '09:00 - 10:15',
+          minutes: m1,
+          sector: primary.sector,
+          subTopic: primary.subTopic,
+          note: `Day ${dayNumber} (ช่วงเช้า): ${primary.note}`,
+          status: 'not_started',
+          completed: false,
+        },
+        {
+          id: uid(),
+          period: 'บ่าย',
+          timeLabel: '13:30 - 14:45',
+          minutes: m2,
+          sector: secondary.sector,
+          subTopic: secondary.subTopic,
+          note: `Day ${dayNumber} (ช่วงบ่าย): ${secondary.note}`,
+          status: 'not_started',
+          completed: false,
+        },
+        {
+          id: uid(),
+          period: 'เย็นหลังเลิกเรียน',
+          timeLabel: '19:30 - 20:15',
+          minutes: m3,
+          sector: tertiary.sector,
+          subTopic: tertiary.subTopic,
+          note: `Day ${dayNumber} (ทบทวน/ภาค ค): ${tertiary.note}`,
+          status: 'not_started',
+          completed: false,
+        },
+      ];
+    }
+
+    function openAutoPlanModal() {
+      document.getElementById('planStartDateInput').value = state.startDate || activeDateKey || toDateKey(new Date());
+      document.getElementById('planDaysPresetSelect').value = '30';
+      document.getElementById('planCustomDaysBox').classList.add('hidden');
+      document.getElementById('planIntensityModeSelect').value = state.planMode || 'term4_light';
+      onPlanIntensityChange();
+      document.getElementById('planFocusSelect').value = state.planFocus || 'balanced';
+      document.getElementById('planOverwriteModeSelect').value = state.planOverwriteMode || 'overwrite_all';
+      document.getElementById('planMajorDisplay').value = getEffectiveMajorLabel();
+
+      const modal = document.getElementById('autoPlanModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAutoPlanModal() {
+      const modal = document.getElementById('autoPlanModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function onPlanDaysPresetChange() {
+      const val = document.getElementById('planDaysPresetSelect').value;
+      const box = document.getElementById('planCustomDaysBox');
+      if (val === 'custom') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function onPlanIntensityChange() {
+      const val = document.getElementById('planIntensityModeSelect').value;
+      const box = document.getElementById('planCustomHoursBox');
+      if (val === 'custom_hours') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function applyRoadmapFromStartDate() {
+      const startKey = document.getElementById('planStartDateInput').value;
+      const presetVal = document.getElementById('planDaysPresetSelect').value;
+      const daysCount =
+        presetVal === 'custom'
+          ? Math.min(180, Math.max(1, parseInt(document.getElementById('planCustomDaysInput').value, 10) || 30))
+          : parseInt(presetVal, 10) || 30;
+
+      const intensityMode = document.getElementById('planIntensityModeSelect').value;
+      const customHoursPerDay = parseFloat(document.getElementById('planCustomHoursPerDay').value) || 1.5;
+      const focusMode = document.getElementById('planFocusSelect').value;
+      const overwriteMode = document.getElementById('planOverwriteModeSelect').value;
+
+      if (!startKey) {
+        showToast('กรุณาเลือกวันที่เริ่มอ่านก่อนนะ', 'warn');
+        return;
+      }
+
+      state.startDate = startKey;
+      state.planMode = intensityMode;
+      state.planFocus = focusMode;
+      state.planOverwriteMode = overwriteMode;
+      state.hasStarted = true;
+
+      const opts = { intensityMode, customHoursPerDay, focusMode };
+
+      for (let i = 0; i < daysCount; i++) {
+        const dKey = addDaysKey(startKey, i);
+        const dayNumber = i + 1;
+        const dayObj = ensureDay(dKey);
+        const generated = buildBlocksForDayFromRoadmap(dKey, dayNumber, opts);
+
+        if (overwriteMode === 'empty_only') {
+          if (dayObj.blocks.length === 0) {
+            dayObj.blocks = generated;
+          }
+        } else if (overwriteMode === 'append') {
+          dayObj.blocks = dayObj.blocks.concat(generated);
+        } else {
+          dayObj.blocks = generated;
+        }
+      }
+
+      activeDateKey = startKey;
+      const dt = fromDateKey(startKey);
+      viewYear = dt.getFullYear();
+      viewMonth = dt.getMonth();
+
+      persistState();
+      closeAutoPlanModal();
+      renderAll();
+      playSoftChime();
+      showToast(`จัดตารางต่อเนื่อง ${daysCount} วัน นับตั้งแต่วันที่ ${formatThaiDateCompact(startKey)} เรียบร้อยแล้ว!`, 'success');
+    }
+
+    // =========================================================================
+    // 11. Pomodoro Buddy (หลายโหมด + กำหนดเอง + เปิด/ปิดเสียง + บวก XP)
+    // =========================================================================
+    function syncPomodoroTaskDropdown(blocks) {
+      const sel = document.getElementById('pomodoroTaskSelect');
+      const prev = sel.value;
+      let html = '<option value="" class="text-slate-900">-- โฟกัสทั่วไป --</option>';
+      blocks.forEach((b) => {
+        const label = `[${SECTORS[b.sector]?.tag || ''}] ${resolveDisplaySubTopic(b)} — ${b.note}`;
+        html += `<option value="${escapeHtml(b.id)}" class="text-slate-900">${escapeHtml(label)}</option>`;
+      });
+      sel.innerHTML = html;
+      if (blocks.some((b) => b.id === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function highlightActivePomoPresetButton() {
+      document.querySelectorAll('.pomo-preset-btn').forEach((btn) => {
+        btn.className = 'pomo-preset-btn px-2.5 py-1 rounded-xl text-violet-100 hover:bg-white/10 font-medium transition';
+      });
+      const mapIds = {
+        '25_5': 'preset25_5',
+        '50_10': 'preset50_10',
+        '45_15': 'preset45_15',
+        '30_5': 'preset30_5',
+        'custom': 'presetCustom',
+      };
+      const activeEl = document.getElementById(mapIds[pomoPresetKey]);
+      if (activeEl) {
+        activeEl.className = 'pomo-preset-btn px-2.5 py-1 rounded-xl bg-teal-400 text-inkDeep font-bold transition';
+      }
+    }
+
+    function choosePomodoroPreset(work, brk, keyName) {
+      stopPomodoroInterval();
+      pomoPresetKey = keyName;
+      pomoWorkMin = work;
+      pomoBreakMin = brk;
+      pomoPhase = 'work';
+      pomoSecLeft = work * 60;
+      document.getElementById('customPomodoroBox').classList.add('hidden');
+      highlightActivePomoPresetButton();
+      renderPomodoroDisplay();
+      updateTutorCatMood();
+    }
+
+    function toggleCustomPomodoroBox() {
+      pomoPresetKey = 'custom';
+      highlightActivePomoPresetButton();
+      const box = document.getElementById('customPomodoroBox');
+      box.classList.toggle('hidden');
+    }
+
+    function applyCustomPomodoroMinutes() {
+      const w = Math.min(180, Math.max(1, parseInt(document.getElementById('customPomoWorkMin').value, 10) || 25));
+      const b = Math.min(60, Math.max(1, parseInt(document.getElementById('customPomoBreakMin').value, 10) || 5));
+      stopPomodoroInterval();
+      pomoPresetKey = 'custom';
+      pomoWorkMin = w;
+      pomoBreakMin = b;
+      pomoPhase = 'work';
+      pomoSecLeft = w * 60;
+      document.getElementById('customPomodoroBox').classList.add('hidden');
+      highlightActivePomoPresetButton();
+      renderPomodoroDisplay();
+      updateTutorCatMood();
+      showToast(`ตั้งเวลา Pomodoro เป็นโฟกัส ${w} นาที / พัก ${b} นาทีแล้ว`, 'info');
+    }
+
+    function togglePomodoroSound() {
+      state.pomoSoundEnabled = !state.pomoSoundEnabled;
+      persistState();
+      renderPomodoroSoundButton();
+      showToast(state.pomoSoundEnabled ? 'เปิดเสียงแจ้งเตือนนุ่มๆ แล้ว' : 'ปิดเสียงแจ้งเตือนแล้ว', 'info');
+    }
+
+    function renderPomodoroSoundButton() {
+      const btn = document.getElementById('pomoSoundToggleBtn');
+      btn.textContent = state.pomoSoundEnabled ? '🔊 เสียงแจ้งเตือน: เปิด' : '🔇 เสียงแจ้งเตือน: ปิด';
+    }
+
+    function renderPomodoroDisplay() {
+      const m = Math.floor(pomoSecLeft / 60);
+      const s = pomoSecLeft % 60;
+      document.getElementById('pomodoroClockText').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('pomodoroStatusText').textContent =
+        pomoPhase === 'work' ? 'กำลังจับเวลาช่วงโฟกัสอ่าน' : 'กำลังจับเวลาช่วงพักเบรก';
+    }
+
+    function togglePomodoroTimer() {
+      if (pomoTimerId) {
+        stopPomodoroInterval();
+        updateTutorCatMood();
+      } else {
+        startPomodoroInterval();
+      }
+    }
+
+    function startPomodoroInterval() {
+      if (pomoTimerId) return;
+      document.getElementById('pomodoroToggleBtn').textContent = '⏸ หยุดชั่วคราว';
+      updateTutorCatMood();
+
+      pomoTimerId = setInterval(() => {
+        if (pomoSecLeft > 0) {
+          pomoSecLeft -= 1;
+          renderPomodoroDisplay();
+        } else {
+          stopPomodoroInterval();
+          playSoftChime();
+
+          if (pomoPhase === 'work') {
+            state.hasStarted = true;
+            state.bonusXp = (Number(state.bonusXp) || 0) + 25;
+            const linkedId = document.getElementById('pomodoroTaskSelect').value;
+            if (linkedId) {
+              const dayObj = ensureDay(activeDateKey);
+              const blk = dayObj.blocks.find((b) => b.id === linkedId);
+              if (blk) {
+                blk.status = 'completed';
+                blk.completed = true;
+              }
+            }
+            persistState();
+            renderAll();
+            triggerCelebrationStickers();
+            showToast('จบช่วงโฟกัสแล้ว! รับ +25 XP เข้าคลังกำลังใจเลย เมี๊ยว~', 'success');
+
+            pomoPhase = 'break';
+            pomoSecLeft = pomoBreakMin * 60;
+          } else {
+            showToast('หมดเวลาพักเบรกแล้ว พร้อมอ่านต่อหรือยัง?', 'info');
+            pomoPhase = 'work';
+            pomoSecLeft = pomoWorkMin * 60;
+          }
+
+          renderPomodoroDisplay();
+          updateTutorCatMood();
+        }
+      }, 1000);
+    }
+
+    function stopPomodoroInterval() {
+      if (pomoTimerId) {
+        clearInterval(pomoTimerId);
+        pomoTimerId = null;
+      }
+      document.getElementById('pomodoroToggleBtn').textContent = '▶ เริ่มจับเวลา';
+    }
+
+    function resetPomodoroTimer() {
+      stopPomodoroInterval();
+      pomoSecLeft = (pomoPhase === 'work' ? pomoWorkMin : pomoBreakMin) * 60;
+      renderPomodoroDisplay();
+      updateTutorCatMood();
+    }
+
+    // =========================================================================
+    // 12. โมดัล ข้อมูลตัวอย่างทดสอบ รีเซ็ต และส่งออก/นำเข้า JSON
+    // =========================================================================
+    function loadSamplePreviewData() {
+      stopPomodoroInterval();
+      const startKey = document.getElementById('startDateInput')?.value || toDateKey(new Date());
+      const sample = createEmptyResetState(startKey, state.userMajorPreset, state.userMajorCustom);
+      sample.hasStarted = true;
+      sample.bonusXp = 50;
+
+      const d1 = ensureDayForObj(sample, startKey);
+      d1.mood = 'brain_boost';
+      d1.stickers = [{ emoji: '🧋', label: 'ชาไข่มุกเติมพลัง' }, { emoji: '🌟', label: 'ดาวประกาย' }];
+      d1.reflection = 'วันนี้ทบทวนกฎหมายการศึกษาและลองทำโจทย์อนุกรม เก็บจุดผิดไว้ทบทวนซ้ำ';
+      d1.blocks = [
+        {
+          id: uid(),
+          period: 'เย็นหลังเลิกเรียน',
+          timeLabel: '19:30 - 20:15',
+          minutes: 45,
+          sector: 'A',
+          subTopic: 'กฎหมายการศึกษา & ระเบียบสำนักนายกรัฐมนตรี',
+          note: 'สรุป พ.ร.บ. ระเบียบบริหารราชการกระทรวงศึกษาธิการ',
+          status: 'completed',
+          completed: true,
+        },
+        {
+          id: uid(),
+          period: 'ดึก',
+          timeLabel: '20:30 - 21:15',
+          minutes: 45,
+          sector: 'B',
+          subTopic: 'วิชาเอกเฉพาะ',
+          note: `อ่านสรุปเนื้อหา ${getEffectiveMajorLabel()} บทที่ 1`,
+          status: 'review',
+          completed: false,
+        },
+      ];
+
+      const d2Key = addDaysKey(startKey, 1);
+      const d2 = ensureDayForObj(sample, d2Key);
+      d2.mood = 'calm_focus';
+      d2.stickers = [{ emoji: '💖', label: 'หัวใจกำลังใจ' }];
+      d2.blocks = [
+        {
+          id: uid(),
+          period: 'เย็นหลังเลิกเรียน',
+          timeLabel: '19:30 - 20:30',
+          minutes: 60,
+          sector: 'A',
+          subTopic: 'ความสามารถในการคิดวิเคราะห์ (คณิตศาสตร์ & ตรรกะ)',
+          note: 'ฝึกทำโจทย์เงื่อนไขสัญลักษณ์ 15 ข้อ',
+          status: 'in_progress',
+          completed: false,
+        },
+      ];
+
+      state = sample;
+      activeDateKey = startKey;
+      const dt = fromDateKey(startKey);
+      viewYear = dt.getFullYear();
+      viewMonth = dt.getMonth();
+      persistState();
+      renderAll();
+      showToast('โหลดข้อมูลตัวอย่างสำหรับทดสอบเรียบร้อยแล้ว (กดรีเซ็ตกลับเป็นศูนย์ได้ทุกเมื่อ)', 'success');
+    }
+
+    function ensureDayForObj(obj, key) {
+      if (!obj.days[key]) {
+        obj.days[key] = { mood: 'brain_boost', stickers: [], reflection: '', blocks: [] };
+      }
+      return obj.days[key];
+    }
+
+    function openGuideModal() {
+      const m = document.getElementById('guideModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeGuideModal() {
+      const m = document.getElementById('guideModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openTargetModal() {
+      document.getElementById('targetExamDateInput').value = state.targetExamDate || '2027-06-15';
+      const m = document.getElementById('targetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeTargetModal() {
+      const m = document.getElementById('targetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveTargetExamDate() {
+      const v = document.getElementById('targetExamDateInput').value;
+      if (!v) {
+        showToast('กรุณาเลือกวันเป้าหมายก่อนนะ', 'warn');
+        return;
+      }
+      state.targetExamDate = v;
+      persistState();
+      closeTargetModal();
+      renderCountdown();
+      showToast('บันทึกวันเป้าหมายสอบปี 2570 แล้ว', 'success');
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function performResetToZero() {
+      stopPomodoroInterval();
+      const keptStartDate = document.getElementById('startDateInput')?.value || state?.startDate || toDateKey(new Date());
+      const keptMajor = state?.userMajorPreset || 'วิชาเอกคณิตศาสตร์';
+      const keptCustomMajor = state?.userMajorCustom || '';
+      state = createEmptyResetState(keptStartDate, keptMajor, keptCustomMajor);
+      persistState();
+
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      activeDateKey = keptStartDate;
+      pomoPhase = 'work';
+      pomoSecLeft = pomoWorkMin * 60;
+      renderPomodoroDisplay();
+      cancelEditBlock();
+      closeResetModal();
+      renderAll();
+      showToast('รีเซ็ตเป็นศูนย์แล้ว! ยังไม่เริ่มนับจนกว่าจะกดเริ่มหรือจัดตาราง', 'info');
+    }
+
+    function exportJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `study-planner-2570-${toDateKey(new Date())}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกไฟล์ JSON เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        console.error('ส่งออก JSON ผิดพลาด:', err);
+        showToast('ไม่สามารถส่งออกไฟล์ JSON ได้', 'error');
+      }
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || ''));
+          if (!parsed || typeof parsed !== 'object' || typeof parsed.days !== 'object') {
+            throw new Error('โครงสร้างไม่ถูกต้อง');
+          }
+          state = {
+            targetExamDate: parsed.targetExamDate || '2027-06-15',
+            startDate: parsed.startDate || toDateKey(new Date()),
+            hasStarted: Boolean(parsed.hasStarted),
+            userMajorPreset: parsed.userMajorPreset || 'วิชาเอกคณิตศาสตร์',
+            userMajorCustom: parsed.userMajorCustom || '',
+            planMode: parsed.planMode || 'term4_light',
+            planFocus: parsed.planFocus || 'balanced',
+            planOverwriteMode: parsed.planOverwriteMode || 'overwrite_all',
+            bonusXp: Number(parsed.bonusXp) || 0,
+            pomoSoundEnabled: parsed.pomoSoundEnabled !== false,
+            days: parsed.days,
+          };
+          persistState();
+          initMajorControls();
+          renderPomodoroSoundButton();
+          renderAll();
+          showToast('นำเข้าข้อมูลจากไฟล์ JSON สำเร็จแล้ว!', 'success');
+        } catch (err) {
+          console.error('นำเข้า JSON ผิดพลาด:', err);
+          showToast('ไฟล์ JSON ไม่ถูกต้องหรือเสียหาย', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 13. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+    // =========================================================================
+    function renderAll() {
+      renderSummaryStats();
+      renderCalendar();
+      renderScheduleWorkspace();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      state = loadState();
+      initMajorControls();
+      populateBlockSubTopics();
+      syncMinutesFromHoursInput();
+      renderQuickAddChips();
+      renderStickerPickerButtons();
+      refreshSectorPills();
+      refreshStatusPills();
+      refreshSubTopicDropdown();
+      setScheduleViewMode('day');
+      highlightActivePomoPresetButton();
+      renderPomodoroSoundButton();
+      renderPomodoroDisplay();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
